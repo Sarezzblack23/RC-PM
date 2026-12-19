@@ -234,7 +234,46 @@ $('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('pageDate').textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 $('myDayDate').textContent='Tareas, eventos y prioridades de hoy.';
 
-async function api(path,opts={}){const r=await fetch(API+path,{headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});if(!r.ok){let e='Error en el servidor';try{const j=await r.json();e=j.error||e}catch{}throw new Error(e)}return r.json()}
+async function api(path,opts={}){
+  const r = await fetch(API + path, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    },
+    ...opts
+  });
+
+  if(!r.ok){
+    let e = 'Error en el servidor';
+
+    try{
+      const j = await r.json();
+      e = j.error || e;
+    }catch{}
+
+    throw new Error(e);
+  }
+
+  const data = await r.json();
+
+  // El backend devuelve { success:true, clients:[...] },
+  // { success:true, tasks:[...] }, etc.
+  // Aquí extraemos automáticamente el array correspondiente.
+  if(Array.isArray(data)) return data;
+
+  if(Array.isArray(data.clients)) return data.clients;
+  if(Array.isArray(data.tasks)) return data.tasks;
+  if(Array.isArray(data.productions)) return data.productions;
+  if(Array.isArray(data.contents)) return data.contents;
+  if(Array.isArray(data.campaigns)) return data.campaigns;
+  if(Array.isArray(data.meetings)) return data.meetings;
+  if(Array.isArray(data.deliveries)) return data.deliveries;
+  if(Array.isArray(data.events)) return data.events;
+  if(Array.isArray(data.history)) return data.history;
+  if(Array.isArray(data.results)) return data.results;
+
+  return data;
+}
 
 async function load(){
   try{
