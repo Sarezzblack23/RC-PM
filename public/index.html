@@ -280,7 +280,15 @@ async function load(){
     const [clients,tasks,productions,contents,campaigns,meetings,deliveries,events,history]=await Promise.all([
       api('/clients'),api('/tasks'),api('/productions'),api('/contents'),api('/campaigns'),api('/meetings'),api('/deliveries'),api('/events'),api('/history')
     ]);
-    state.clients=clients;state.tasks=tasks;state.productions=productions;state.contents=contents;state.campaigns=campaigns;state.meetings=meetings;state.deliveries=deliveries;state.events=events;state.history=history;
+    state.clients = Array.isArray(clients) ? clients : [];
+state.tasks = Array.isArray(tasks) ? tasks : [];
+state.productions = Array.isArray(productions) ? productions : [];
+state.contents = Array.isArray(contents) ? contents : [];
+state.campaigns = Array.isArray(campaigns) ? campaigns : [];
+state.meetings = Array.isArray(meetings) ? meetings : [];
+state.deliveries = Array.isArray(deliveries) ? deliveries : [];
+state.events = Array.isArray(events) ? events : [];
+state.history = Array.isArray(history) ? history : [];
     refreshAll();
   }catch(e){showToast('No se pudieron cargar los datos: '+e.message)}
 }
