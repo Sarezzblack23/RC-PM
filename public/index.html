@@ -3031,8 +3031,11 @@ function editClient(id){
   );
 
   if(!client){
+
     showToast('No se encontró el cliente');
+
     return;
+
   }
 
   editingClientId = client.id;
@@ -3041,24 +3044,50 @@ function editClient(id){
 
   openModal('clientModal');
 
-  form.name.value = client.name || '';
-  form.company.value = client.company || '';
-  form.contact.value = client.contact || '';
-  form.phone.value = client.phone || '';
-  form.email.value = client.email || '';
-  form.social.value = client.social || '';
-  form.services.value = client.services || '';
-  form.active_project.value = client.active_project || '';
-  form.responsible.value = client.responsible || '';
-  form.status.value = client.status || 'Activo';
-  form.notes.value = client.notes || '';
-  form.start_date.value = client.start_date || '';
+  form.name.value =
+    client.name || '';
 
-  $('clientModal').querySelector('.modal-head h3').textContent =
-    'Editar cliente';
+  form.company.value =
+    client.company || '';
 
-  form.querySelector('button[type="submit"]').textContent =
-    'Guardar cambios';
+  form.contact.value =
+    client.contact || '';
+
+  form.phone.value =
+    client.phone || '';
+
+  form.email.value =
+    client.email || '';
+
+  form.social.value =
+    client.social || '';
+
+  form.services.value =
+    client.services || '';
+
+  form.active_project.value =
+    client.active_project || '';
+
+  form.responsible.value =
+    client.responsible || '';
+
+  form.status.value =
+    client.status || 'Activo';
+
+  form.start_date.value =
+    client.start_date || '';
+
+  form.notes.value =
+    client.notes || '';
+
+  $('clientModal')
+    .querySelector('.modal-head h3')
+    .textContent = 'Editar cliente';
+
+  form.querySelector(
+    'button[type="submit"]'
+  ).textContent = 'Guardar cambios';
+
 }
 
 function viewClient(id){
