@@ -315,6 +315,72 @@ async function history(entityType, entityId, action, description) {
 }
 
 // ===============================
+// AUTH / PASSWORD HELPERS
+// ===============================
+
+const crypto = require('crypto');
+
+function hashPassword(password) {
+  return new Promise((resolve, reject) => {
+
+    const salt = crypto.randomBytes(16).toString('hex');
+
+    crypto.pbkdf2(
+      password,
+      salt,
+      100000,
+      64,
+      'sha512',
+      (err, derivedKey) => {
+
+        if (err) {
+          return reject(err);
+        }
+
+        resolve(`${salt}:${derivedKey.toString('hex')}`);
+      }
+    );
+  });
+}
+
+function verifyPassword(password, storedHash) {
+  return new Promise((resolve, reject) => {
+
+    const parts = String(storedHash || '').split(':');
+
+    if (parts.length !== 2) {
+      return resolve(false);
+    }
+
+    const salt = parts[0];
+    const originalHash = parts[1];
+
+    crypto.pbkdf2(
+      password,
+      salt,
+      100000,
+      64,
+      'sha512',
+      (err, derivedKey) => {
+
+        if (err) {
+          return reject(err);
+        }
+
+        const newHash = derivedKey.toString('hex');
+
+        resolve(
+          crypto.timingSafeEqual(
+            Buffer.from(originalHash, 'hex'),
+            Buffer.from(newHash, 'hex')
+          )
+        );
+      }
+    );
+  });
+}
+
+// ===============================
 // DASHBOARD
 // ===============================
 
