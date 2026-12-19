@@ -2780,9 +2780,85 @@ function closeModal(id){
 
 function openTaskModal(){
 
+  editingTaskId = null;
+
   $('taskForm').reset();
 
+  $('taskModal').querySelector('.modal-head h3').textContent =
+    'Nueva tarea';
+
+  $('taskForm').querySelector('button[type="submit"]').textContent =
+    'Crear tarea';
+
   openModal('taskModal');
+
+}
+
+function editTask(id){
+
+  const task = state.tasks.find(
+    t => Number(t.id) === Number(id)
+  );
+
+  if(!task){
+
+    showToast('No se encontró la tarea');
+
+    return;
+
+  }
+
+  editingTaskId = task.id;
+
+  const form = $('taskForm');
+
+  /*
+    Primero abrimos el modal para que
+    populateClients() cargue los clientes.
+  */
+  openModal('taskModal');
+
+  form.title.value =
+    task.title || '';
+
+  form.description.value =
+    task.description || '';
+
+  form.client_id.value =
+    task.client_id || '';
+
+  form.project_id.value =
+    task.project_id || '';
+
+  form.responsible.value =
+    task.responsible || '';
+
+  form.type.value =
+    task.type || 'Community Management';
+
+  form.status.value =
+    task.status || 'Pendiente';
+
+  form.priority.value =
+    task.priority || 'Media';
+
+  form.start_date.value =
+    task.start_date || '';
+
+  form.due_date.value =
+    task.due_date || '';
+
+  form.due_time.value =
+    task.due_time || '';
+
+  form.notes.value =
+    task.notes || '';
+
+  $('taskModal').querySelector('.modal-head h3').textContent =
+    'Editar tarea';
+
+  form.querySelector('button[type="submit"]').textContent =
+    'Guardar cambios';
 
 }
 
