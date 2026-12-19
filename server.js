@@ -381,6 +381,809 @@ function verifyPassword(password, storedHash) {
 }
 
 // ===============================
+// USERS
+// ===============================
+
+// Obtener todos los usuarios
+app.get('/api/users', async (req, res) => {
+  try {
+
+    const users = await all(`
+      SELECT
+        u.id,
+        u.name,
+        u.email,
+        u.status,
+        u.created_at,
+        GROUP_CONCAT(r.name, '|||') AS roles
+      FROM users u
+      LEFT JOIN user_roles ur
+        ON ur.user_id = u.id
+      LEFT JOIN roles r
+        ON r.id = ur.role_id
+      GROUP BY u.id
+      ORDER BY u.name COLLATE NOCASE ASC
+    `);
+
+    const formattedUsers = users.map(user => ({
+      ...user,
+      roles: user.roles
+        ? user.roles.split('|||')
+        : []
+    }));
+
+    res.json({
+      success: true,
+      users: formattedUsers
+    });
+
+  } catch (err) {
+
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Obtener un usuario específico
+app.get('/api/users/:id', async (req, res) => {
+  try {
+
+    const user = await get(`
+      SELECT
+        id,
+        name,
+        email,
+        status,
+        created_at
+      FROM users
+      WHERE id = ?
+    `, [req.params.id]);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'Usuario no encontrado'
+      });
+    }
+
+    const roles = await all(`
+      SELECT
+        r.id,
+        r.name,
+        r.description
+      FROM roles r
+      INNER JOIN user_roles ur
+        ON ur.role_id = r.id
+      WHERE ur.user_id = ?
+      ORDER BY r.name COLLATE NOCASE ASC
+    `, [req.params.id]);
+
+    user.roles = roles;
+
+    res.json({
+      success: true,
+      user
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Crear usuario
+app.post('/api/users', async (req, res) => {
+  try {
+
+    const {
+      name,
+      email,
+      password,
+      status,
+      role_ids
+    } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Nombre, correo y contraseña son obligatorios'
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        error: 'La contraseña debe tener mínimo 8 caracteres'
+      });
+    }
+
+    const existingUser = await get(`
+      SELECT id
+      FROM users
+      WHERE email = ?
+    `, [email.trim().toLowerCase()]);
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        error: 'Ya existe un usuario con ese correo'
+      });
+    }
+
+    const passwordHash = await hashPassword(password);
+
+    const result = await run(`
+      INSERT INTO users
+      (name, email, password_hash, status)
+      VALUES (?, ?, ?, ?)
+    `, [
+      name.trim(),
+      email.trim().toLowerCase(),
+      passwordHash,
+      status || 'Activo'
+    ]);
+
+    // Asignar múltiples roles
+    if (Array.isArray(role_ids)) {
+
+      for (const roleId of role_ids) {
+
+        await run(`
+          INSERT OR IGNORE INTO user_roles
+          (user_id, role_id)
+          VALUES (?, ?)
+        `, [
+          result.id,
+          roleId
+        ]);
+
+      }
+
+    }
+
+    await history(
+      'user',
+      result.id,
+      'created',
+      `Usuario creado: ${name}`
+    );
+
+    const user = await get(`
+      SELECT
+        id,
+        name,
+        email,
+        status,
+        created_at
+      FROM users
+      WHERE id = ?
+    `, [result.id]);
+
+    const roles = await all(`
+      SELECT
+        r.id,
+        r.name,
+        r.description
+      FROM roles r
+      INNER JOIN user_roles ur
+        ON ur.role_id = r.id
+      WHERE ur.user_id = ?
+    `, [result.id]);
+
+    user.roles = roles;
+
+    res.json({
+      success: true,
+      user
+    });
+
+  } catch (err) {
+
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Editar usuario
+app.put('/api/users/:id', async (req, res) => {
+  try {
+
+    const id = req.params.id;
+
+    const {
+      name,
+      email,
+      password,
+      status,
+      role_ids
+    } = req.body;
+
+    const existingUser = await get(`
+      SELECT *
+      FROM users
+      WHERE id = ?
+    `, [id]);
+
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        error: 'Usuario no encontrado'
+      });
+    }
+
+    let passwordHash = existingUser.password_hash;
+
+    if (password) {
+
+      if (password.length < 8) {
+        return res.status(400).json({
+          success: false,
+          error: 'La contraseña debe tener mínimo 8 caracteres'
+        });
+      }
+
+      passwordHash = await hashPassword(password);
+    }
+
+    await run(`
+      UPDATE users SET
+        name = ?,
+        email = ?,
+        password_hash = ?,
+        status = ?
+      WHERE id = ?
+    `, [
+      name || existingUser.name,
+      email
+        ? email.trim().toLowerCase()
+        : existingUser.email,
+      passwordHash,
+      status || existingUser.status,
+      id
+    ]);
+
+    // Actualizar roles
+    if (Array.isArray(role_ids)) {
+
+      await run(`
+        DELETE FROM user_roles
+        WHERE user_id = ?
+      `, [id]);
+
+      for (const roleId of role_ids) {
+
+        await run(`
+          INSERT OR IGNORE INTO user_roles
+          (user_id, role_id)
+          VALUES (?, ?)
+        `, [
+          id,
+          roleId
+        ]);
+
+      }
+    }
+
+    await history(
+      'user',
+      id,
+      'updated',
+      `Usuario actualizado: ${name || existingUser.name}`
+    );
+
+    const user = await get(`
+      SELECT
+        id,
+        name,
+        email,
+        status,
+        created_at
+      FROM users
+      WHERE id = ?
+    `, [id]);
+
+    const roles = await all(`
+      SELECT
+        r.id,
+        r.name,
+        r.description
+      FROM roles r
+      INNER JOIN user_roles ur
+        ON ur.role_id = r.id
+      WHERE ur.user_id = ?
+    `, [id]);
+
+    user.roles = roles;
+
+    res.json({
+      success: true,
+      user
+    });
+
+  } catch (err) {
+
+    console.error(err);
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Activar / desactivar usuario
+app.patch('/api/users/:id/status', async (req, res) => {
+  try {
+
+    const {
+      status
+    } = req.body;
+
+    if (!['Activo', 'Inactivo'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Estado de usuario no válido'
+      });
+    }
+
+    await run(`
+      UPDATE users
+      SET status = ?
+      WHERE id = ?
+    `, [
+      status,
+      req.params.id
+    ]);
+
+    await history(
+      'user',
+      req.params.id,
+      'status',
+      `Usuario marcado como: ${status}`
+    );
+
+    res.json({
+      success: true
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// ===============================
+// ROLES
+// ===============================
+
+// Obtener roles
+app.get('/api/roles', async (req, res) => {
+  try {
+
+    const roles = await all(`
+      SELECT
+        id,
+        name,
+        description,
+        status,
+        created_at
+      FROM roles
+      ORDER BY name COLLATE NOCASE ASC
+    `);
+
+    res.json({
+      success: true,
+      roles
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Crear rol
+app.post('/api/roles', async (req, res) => {
+  try {
+
+    const {
+      name,
+      description,
+      status
+    } = req.body;
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        error: 'El nombre del rol es obligatorio'
+      });
+    }
+
+    const existingRole = await get(`
+      SELECT id
+      FROM roles
+      WHERE name = ?
+    `, [name.trim()]);
+
+    if (existingRole) {
+      return res.status(409).json({
+        success: false,
+        error: 'Ese rol ya existe'
+      });
+    }
+
+    const result = await run(`
+      INSERT INTO roles
+      (name, description, status)
+      VALUES (?, ?, ?)
+    `, [
+      name.trim(),
+      description || '',
+      status || 'Activo'
+    ]);
+
+    await history(
+      'role',
+      result.id,
+      'created',
+      `Rol creado: ${name}`
+    );
+
+    const role = await get(`
+      SELECT *
+      FROM roles
+      WHERE id = ?
+    `, [result.id]);
+
+    res.json({
+      success: true,
+      role
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Editar rol
+app.put('/api/roles/:id', async (req, res) => {
+  try {
+
+    const {
+      name,
+      description,
+      status
+    } = req.body;
+
+    await run(`
+      UPDATE roles SET
+        name = ?,
+        description = ?,
+        status = ?
+      WHERE id = ?
+    `, [
+      name,
+      description || '',
+      status || 'Activo',
+      req.params.id
+    ]);
+
+    await history(
+      'role',
+      req.params.id,
+      'updated',
+      `Rol actualizado: ${name}`
+    );
+
+    const role = await get(`
+      SELECT *
+      FROM roles
+      WHERE id = ?
+    `, [req.params.id]);
+
+    res.json({
+      success: true,
+      role
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Asignar roles a un usuario
+app.put('/api/users/:id/roles', async (req, res) => {
+  try {
+
+    const {
+      role_ids
+    } = req.body;
+
+    if (!Array.isArray(role_ids)) {
+      return res.status(400).json({
+        success: false,
+        error: 'role_ids debe ser un arreglo'
+      });
+    }
+
+    await run(`
+      DELETE FROM user_roles
+      WHERE user_id = ?
+    `, [req.params.id]);
+
+    for (const roleId of role_ids) {
+
+      await run(`
+        INSERT OR IGNORE INTO user_roles
+        (user_id, role_id)
+        VALUES (?, ?)
+      `, [
+        req.params.id,
+        roleId
+      ]);
+
+    }
+
+    await history(
+      'user',
+      req.params.id,
+      'roles',
+      'Roles del usuario actualizados'
+    );
+
+    const roles = await all(`
+      SELECT
+        r.id,
+        r.name,
+        r.description
+      FROM roles r
+      INNER JOIN user_roles ur
+        ON ur.role_id = r.id
+      WHERE ur.user_id = ?
+      ORDER BY r.name COLLATE NOCASE ASC
+    `, [req.params.id]);
+
+    res.json({
+      success: true,
+      roles
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// ===============================
+// PERMISSIONS
+// ===============================
+
+// Obtener permisos
+app.get('/api/permissions', async (req, res) => {
+  try {
+
+    const permissions = await all(`
+      SELECT *
+      FROM permissions
+      ORDER BY name COLLATE NOCASE ASC
+    `);
+
+    res.json({
+      success: true,
+      permissions
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Crear permiso
+app.post('/api/permissions', async (req, res) => {
+  try {
+
+    const {
+      name,
+      description
+    } = req.body;
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        error: 'El nombre del permiso es obligatorio'
+      });
+    }
+
+    const existingPermission = await get(`
+      SELECT id
+      FROM permissions
+      WHERE name = ?
+    `, [name.trim()]);
+
+    if (existingPermission) {
+      return res.status(409).json({
+        success: false,
+        error: 'Ese permiso ya existe'
+      });
+    }
+
+    const result = await run(`
+      INSERT INTO permissions
+      (name, description)
+      VALUES (?, ?)
+    `, [
+      name.trim(),
+      description || ''
+    ]);
+
+    await history(
+      'permission',
+      result.id,
+      'created',
+      `Permiso creado: ${name}`
+    );
+
+    const permission = await get(`
+      SELECT *
+      FROM permissions
+      WHERE id = ?
+    `, [result.id]);
+
+    res.json({
+      success: true,
+      permission
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Asignar permisos a un rol
+app.put('/api/roles/:id/permissions', async (req, res) => {
+  try {
+
+    const {
+      permission_ids
+    } = req.body;
+
+    if (!Array.isArray(permission_ids)) {
+      return res.status(400).json({
+        success: false,
+        error: 'permission_ids debe ser un arreglo'
+      });
+    }
+
+    await run(`
+      DELETE FROM role_permissions
+      WHERE role_id = ?
+    `, [req.params.id]);
+
+    for (const permissionId of permission_ids) {
+
+      await run(`
+        INSERT OR IGNORE INTO role_permissions
+        (role_id, permission_id)
+        VALUES (?, ?)
+      `, [
+        req.params.id,
+        permissionId
+      ]);
+
+    }
+
+    await history(
+      'role',
+      req.params.id,
+      'permissions',
+      'Permisos del rol actualizados'
+    );
+
+    res.json({
+      success: true
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+
+// Obtener permisos de un rol
+app.get('/api/roles/:id/permissions', async (req, res) => {
+  try {
+
+    const permissions = await all(`
+      SELECT
+        p.id,
+        p.name,
+        p.description
+      FROM permissions p
+      INNER JOIN role_permissions rp
+        ON rp.permission_id = p.id
+      WHERE rp.role_id = ?
+      ORDER BY p.name COLLATE NOCASE ASC
+    `, [req.params.id]);
+
+    res.json({
+      success: true,
+      permissions
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+
+  }
+});
+
+// ===============================
 // DASHBOARD
 // ===============================
 
