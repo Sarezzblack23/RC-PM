@@ -3636,6 +3636,8 @@ function renderClients(){
         ${c.name || ''}
         ${c.company || ''}
         ${c.contact || ''}
+        ${c.phone || ''}
+        ${c.email || ''}
       `.toLowerCase();
 
       return !search || text.includes(search);
@@ -3648,7 +3650,7 @@ function renderClients(){
 
     tbody.innerHTML =
       `<tr>
-        <td colspan="6" class="empty">
+        <td colspan="7" class="empty">
           No hay clientes registrados.
         </td>
       </tr>`;
@@ -3681,17 +3683,45 @@ function renderClients(){
         </td>
 
         <td>
+
           <span class="badge ${
             c.status === 'Activo'
               ? 'badge-green'
-              : ''
+              : c.status === 'Prospecto'
+                ? 'badge-yellow'
+                : ''
           }">
+
             ${escapeHTML(c.status || 'Activo')}
+
           </span>
+
         </td>
 
         <td>
           ${formatDate(c.start_date)}
+        </td>
+
+        <td>
+
+          <div class="client-actions">
+
+            <button
+              class="btn btn-small"
+              onclick="viewClient(${c.id})"
+            >
+              Ver
+            </button>
+
+            <button
+              class="btn btn-small"
+              onclick="editClient(${c.id})"
+            >
+              Editar
+            </button>
+
+          </div>
+
         </td>
 
       </tr>
