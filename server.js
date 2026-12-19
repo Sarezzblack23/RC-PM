@@ -490,6 +490,257 @@ async function getAuthenticatedUser(req) {
   return session;
 }
 
+// =========================================================
+// AUTH
+// =========================================================
+
+// Iniciar sesión
+app.post('/api/auth/login', async (req, res) => {
+
+  try {
+
+    const {
+      email,
+      password
+    } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Correo y contraseña son obligatorios'
+      });
+    }
+
+    const user = await get(`
+      SELECT *
+      FROM users
+      WHERE email = ?
+    `, [
+      email.trim().toLowerCase()
+    ]);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: 'Correo o contraseña incorrectos'
+      });
+    }
+
+    if (user.status !== 'Activo') {
+      return res.status(403).json({
+        success: false,
+        error: 'Este usuario está inactivo'
+      });
+    }
+
+    const validPassword = await verifyPassword(
+      password,
+      user.password_hash
+    );
+
+    if (!validPassword) {
+      return res.status(401).json({
+        success: false,
+        error: 'Correo o contraseña incorrectos'
+      });
+    }
+
+    // Limpiar sesiones vencidas
+    await run(`
+      DELETE FROM sessions
+      WHERE expires_at <= ?
+    `, [
+      new Date().toISOString()
+    ]);
+
+    const session = await createSession(user.id);
+
+    const isProduction =
+      process.env.NODE_ENV === 'production';
+
+    res.setHeader(
+      'Set-Cookie',
+      [
+        `rc_session=${encodeURIComponent(session.token)}`,
+        `Max-Age=${SESSION_DAYS * 24 * 60 * 60}`,
+        'Path=/',
+        'HttpOnly',
+        'SameSite=Lax',
+        isProduction ? 'Secure' : ''
+      ].filter(Boolean).join('; ')
+    );
+
+    await history(
+      'user',
+      user.id,
+      'login',
+      `Inicio de sesión: ${user.name}`
+    );
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: user.status
+      }
+    });
+
+  } catch (err) {
+
+    console.error('Login error:', err);
+
+    res.status(500).json({
+      success: false,
+      error: 'Error interno al iniciar sesión'
+    });
+
+  }
+
+});
+
+
+// Obtener usuario autenticado
+app.get('/api/auth/me', async (req, res) => {
+
+  try {
+
+    const user = await getAuthenticatedUser(req);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: 'No autenticado'
+      });
+    }
+
+    const roles = await all(`
+      SELECT
+        r.id,
+        r.name,
+        r.description
+      FROM roles r
+      INNER JOIN user_roles ur
+        ON ur.role_id = r.id
+      WHERE ur.user_id = ?
+      ORDER BY r.name COLLATE NOCASE ASC
+    `, [
+      user.user_id
+    ]);
+
+    const permissions = await all(`
+      SELECT DISTINCT
+        p.id,
+        p.name,
+        p.description
+      FROM permissions p
+      INNER JOIN role_permissions rp
+        ON rp.permission_id = p.id
+      INNER JOIN user_roles ur
+        ON ur.role_id = rp.role_id
+      WHERE ur.user_id = ?
+      ORDER BY p.name COLLATE NOCASE ASC
+    `, [
+      user.user_id
+    ]);
+
+    res.json({
+      success: true,
+      user: {
+        id: user.user_id,
+        name: user.name,
+        email: user.email,
+        status: user.status,
+        roles,
+        permissions
+      }
+    });
+
+  } catch (err) {
+
+    console.error('Auth me error:', err);
+
+    res.status(500).json({
+      success: false,
+      error: 'No se pudo comprobar la sesión'
+    });
+
+  }
+
+});
+
+
+// Cerrar sesión
+app.post('/api/auth/logout', async (req, res) => {
+
+  try {
+
+    const token = getCookie(req, 'rc_session');
+
+    if (token) {
+
+      const tokenHash = hashSessionToken(token);
+
+      const session = await get(`
+        SELECT user_id
+        FROM sessions
+        WHERE token_hash = ?
+      `, [
+        tokenHash
+      ]);
+
+      await run(`
+        DELETE FROM sessions
+        WHERE token_hash = ?
+      `, [
+        tokenHash
+      ]);
+
+      if (session) {
+
+        await history(
+          'user',
+          session.user_id,
+          'logout',
+          'Cierre de sesión'
+        );
+
+      }
+
+    }
+
+    res.setHeader(
+      'Set-Cookie',
+      [
+        'rc_session=',
+        'Max-Age=0',
+        'Path=/',
+        'HttpOnly',
+        'SameSite=Lax',
+        process.env.NODE_ENV === 'production'
+          ? 'Secure'
+          : ''
+      ].filter(Boolean).join('; ')
+    );
+
+    res.json({
+      success: true
+    });
+
+  } catch (err) {
+
+    console.error('Logout error:', err);
+
+    res.status(500).json({
+      success: false,
+      error: 'No se pudo cerrar la sesión'
+    });
+
+  }
+
+});
+
 // ===============================
 // USERS
 // ===============================
