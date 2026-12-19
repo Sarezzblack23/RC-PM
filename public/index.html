@@ -5002,6 +5002,7 @@ $('clientForm').addEventListener(
     const form = e.target;
 
     const data = {
+
       name:form.name.value,
       company:form.company.value,
       contact:form.contact.value,
@@ -5014,18 +5015,46 @@ $('clientForm').addEventListener(
       status:form.status.value,
       notes:form.notes.value,
       start_date:form.start_date.value
+
     };
 
     try{
 
-      await api('/clients',{
-        method:'POST',
-        body:JSON.stringify(data)
-      });
+      if(editingClientId){
 
-      closeModal('clientModal');
+        await api(`/clients/${editingClientId}`,{
 
-      showToast('Cliente creado correctamente');
+          method:'PUT',
+
+          body:JSON.stringify(data)
+
+        });
+
+        closeModal('clientModal');
+
+        showToast(
+          'Cliente actualizado correctamente'
+        );
+
+        editingClientId = null;
+
+      }else{
+
+        await api('/clients',{
+
+          method:'POST',
+
+          body:JSON.stringify(data)
+
+        });
+
+        closeModal('clientModal');
+
+        showToast(
+          'Cliente creado correctamente'
+        );
+
+      }
 
       await load();
 
