@@ -2065,14 +2065,9 @@ app.get("/api/health", (req, res) => {
    FRONTEND
 ========================================================= */
 
-app.get("*", (req, res) => {
-
-  res.sendFile(
-    path.join(__dirname, "public", "index.html")
-  );
-
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
-
 
 /* =========================================================
    ERROR HANDLER
