@@ -391,6 +391,105 @@ function verifyPassword(password, storedHash) {
   });
 }
 
+// =========================================================
+// AUTENTICACIÓN Y SESIONES
+// =========================================================
+
+const SESSION_DAYS = 7;
+
+function hashSessionToken(token) {
+  return crypto
+    .createHash('sha256')
+    .update(token)
+    .digest('hex');
+}
+
+function getCookie(req, name) {
+
+  const cookies = String(req.headers.cookie || '')
+    .split(';')
+    .map(cookie => cookie.trim());
+
+  for (const cookie of cookies) {
+
+    const separator = cookie.indexOf('=');
+
+    if (separator === -1) continue;
+
+    const key = cookie.slice(0, separator);
+    const value = cookie.slice(separator + 1);
+
+    if (key === name) {
+      return decodeURIComponent(value);
+    }
+  }
+
+  return null;
+}
+
+async function createSession(userId) {
+
+  const token = crypto.randomBytes(32).toString('hex');
+
+  const tokenHash = hashSessionToken(token);
+
+  const expiresAt = new Date(
+    Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  await run(`
+    INSERT INTO sessions
+    (user_id, token_hash, expires_at)
+    VALUES (?, ?, ?)
+  `, [
+    userId,
+    tokenHash,
+    expiresAt
+  ]);
+
+  return {
+    token,
+    expiresAt
+  };
+}
+
+async function getAuthenticatedUser(req) {
+
+  const token = getCookie(req, 'rc_session');
+
+  if (!token) {
+    return null;
+  }
+
+  const tokenHash = hashSessionToken(token);
+
+  const session = await get(`
+    SELECT
+      s.id AS session_id,
+      s.user_id,
+      s.expires_at,
+      u.id,
+      u.name,
+      u.email,
+      u.status
+    FROM sessions s
+    INNER JOIN users u
+      ON u.id = s.user_id
+    WHERE s.token_hash = ?
+      AND s.expires_at > ?
+      AND u.status = 'Activo'
+  `, [
+    tokenHash,
+    new Date().toISOString()
+  ]);
+
+  if (!session) {
+    return null;
+  }
+
+  return session;
+}
+
 // ===============================
 // USERS
 // ===============================
