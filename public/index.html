@@ -1964,7 +1964,68 @@ select.form-control{
 
 </div>
 </div>
+  
+<!-- =====================================================
+     CLIENT PROFILE MODAL
+===================================================== -->
 
+<div class="modal-overlay" id="clientProfileModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+
+    <div>
+      <h3 id="clientProfileTitle">Ficha del cliente</h3>
+    </div>
+
+    <button
+      class="close"
+      onclick="closeModal('clientProfileModal')"
+    >
+      ×
+    </button>
+
+  </div>
+
+  <div class="modal-body">
+
+    <div id="clientProfileContent"></div>
+
+  </div>
+
+  <div class="modal-footer">
+
+    <button
+      type="button"
+      class="btn"
+      onclick="closeModal('clientProfileModal')"
+    >
+      Cerrar
+    </button>
+
+    <button
+      type="button"
+      class="btn"
+      onclick="clientProfileNewTask()"
+    >
+      + Nueva tarea
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick="clientProfileEdit()"
+    >
+      Editar cliente
+    </button>
+
+  </div>
+
+</div>
+
+</div>
+  
 <!-- =====================================================
      PRODUCTION MODAL
 ===================================================== -->
