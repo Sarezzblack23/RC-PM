@@ -2,239 +2,2552 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>RC Producciones — Content OS V2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC Producciones — Content OS</title>
+
 <style>
-:root{--bg:#080808;--side:#0d0d0d;--panel:#111;--panel2:#151515;--border:#252525;--text:#f4f4f4;--muted:#858585;--gold:#d8b35a;--gold2:#f0cf78;--green:#55c98a;--red:#ff6b6b;--orange:#f3a55b;--blue:#65a9ff;--purple:#ad8cff;--radius:14px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.app{display:flex;min-height:100vh}.sidebar{width:250px;position:fixed;inset:0 auto 0 0;background:var(--side);border-right:1px solid var(--border);padding:20px 13px;z-index:50;overflow:auto}
-.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 25px}.brand img{width:38px;height:38px;object-fit:contain}.brand-text{font-size:13px;font-weight:800;letter-spacing:1.4px}.brand-sub{font-size:9px;color:var(--gold);letter-spacing:2px;margin-top:3px}
-.nav-title{font-size:10px;color:#5d5d5d;text-transform:uppercase;letter-spacing:1.5px;padding:17px 10px 7px}.nav-item{width:100%;border:0;background:transparent;color:#999;text-align:left;padding:10px 11px;border-radius:9px;display:flex;gap:11px;align-items:center;font-size:13px;margin-bottom:3px}.nav-item:hover{background:#161616;color:#fff}.nav-item.active{background:var(--gold);color:#090909;font-weight:700}.nav-icon{width:18px;text-align:center;font-size:15px}
-.main{margin-left:250px;width:calc(100% - 250px)}.topbar{height:74px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;background:rgba(8,8,8,.94);backdrop-filter:blur(12px);z-index:30}.topbar-left{display:flex;align-items:center;gap:15px}.page-title{font-size:18px;font-weight:700}.page-date{font-size:11px;color:var(--muted);margin-top:4px}.topbar-actions{display:flex;gap:10px;align-items:center}.search{width:250px;background:#111;border:1px solid var(--border);border-radius:9px;color:#fff;padding:10px 12px;outline:none}.search:focus{border-color:#555}.user{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#222;border:1px solid #333;font-size:11px;font-weight:800}.mobile-menu{display:none;background:none;color:#fff;border:0;font-size:20px}
-.content{padding:28px;max-width:1600px;margin:auto}.section{display:none}.section.active{display:block}.welcome h1{font-size:25px;margin-bottom:7px}.welcome p,.section-description{color:var(--muted);font-size:13px}.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.section-heading{font-size:23px;font-weight:750}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}.stat-card,.panel,.table-panel,.member-card,.assistant-card,.calendar-panel,.pipeline,.empty{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius)}.stat-card{padding:18px}.stat-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.stat-value{font-size:30px;font-weight:800;margin:10px 0 3px}.stat-meta{font-size:11px;color:var(--green)}.danger{color:var(--red)}.warning{color:var(--orange)}
-.dashboard-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{padding:18px}.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel-title{font-size:14px;font-weight:700}.panel-link{background:none;border:0;color:var(--gold);font-size:11px}.task-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #202020}.task-row:last-child{border-bottom:0}.task-check{width:19px;height:19px;border:1px solid #444;border-radius:6px;display:grid;place-items:center;color:#111;background:transparent;flex:none}.task-check.done{background:var(--green);border-color:var(--green)}.task-info{flex:1;min-width:0}.task-name{font-size:13px}.task-name.done{text-decoration:line-through;color:#666}.task-client{font-size:10px;color:var(--muted);margin-top:4px}.tag,.status{font-size:9px;padding:5px 7px;border-radius:6px;border:1px solid #333;color:#aaa;white-space:nowrap}.status{font-weight:800}.status.pending{color:#aaa}.status.progress{color:var(--blue);border-color:#31547c}.status.review{color:var(--orange);border-color:#76502b}.status.done{color:var(--green);border-color:#285b42}.status.danger{color:var(--red);border-color:#6f3030}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.filter,.form-control{background:#0d0d0d;border:1px solid #2a2a2a;color:#eee;border-radius:8px;padding:10px 11px;outline:none;width:100%}.filter{width:auto;min-width:150px;font-size:11px}.filter:focus,.form-control:focus{border-color:#555}
-.primary-btn,.secondary-btn{border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:700}.primary-btn{background:var(--gold);color:#0a0a0a}.primary-btn:hover{background:var(--gold2)}.secondary-btn{background:#202020;color:#ddd;border:1px solid #303030}
-.table-panel{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #202020;font-size:11px}th{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#666;background:#0f0f0f}td{color:#ddd}tr:hover td{background:#151515}.muted{color:var(--muted)!important}.link-btn{border:0;background:none;color:var(--gold);font-size:11px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}.form-label{display:block;color:#aaa;font-size:10px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}.form-control{font-size:12px}.form-control option{background:#111}.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{background:#111;border:1px solid #303030;border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 100px #000}.modal-header{padding:18px 20px;border-bottom:1px solid #242424;display:flex;justify-content:space-between;align-items:center}.modal-title{font-weight:750}.close-modal{background:none;border:0;color:#888;font-size:24px}.modal-body{padding:20px}.modal-footer{padding:15px 20px;border-top:1px solid #242424;display:flex;justify-content:flex-end;gap:8px}
-.pipeline{padding:16px;overflow:auto}.pipeline-board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:10px}.pipeline-column{background:#0d0d0d;border:1px solid #202020;border-radius:10px;padding:10px;min-height:210px}.pipeline-title{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}.production-card{background:#151515;border:1px solid #292929;border-radius:9px;padding:11px;margin-bottom:8px}.production-card h4{font-size:12px;margin-bottom:5px}.production-card p,.production-client{font-size:10px;color:#888}.production-client{margin-top:8px;color:var(--gold)}
-.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.calendar-actions{display:flex;gap:6px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border)}.cal-day{min-height:125px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px}.cal-num{font-size:10px;color:#888;margin-bottom:8px}.cal-event{font-size:9px;padding:5px 6px;border-radius:5px;background:#1a1a1a;border-left:2px solid var(--gold);margin-bottom:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.member-card{padding:16px}.member-head{display:flex;align-items:center;gap:10px}.member-avatar{width:36px;height:36px;border-radius:50%;background:#202020;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--gold)}.member-name{font-size:12px;font-weight:700}.member-role{font-size:10px;color:#777;margin-top:3px}.load{margin-top:18px}.load-head{display:flex;justify-content:space-between;color:#888;font-size:10px;margin-bottom:6px}.load-bar{height:6px;background:#222;border-radius:99px;overflow:hidden}.load-progress{height:100%;background:var(--green);border-radius:99px}.load-progress.medium{background:var(--orange)}.load-progress.high{background:var(--red)}
-.assistant-card{padding:20px;margin-bottom:16px}.assistant-title{font-size:15px;font-weight:750;margin-bottom:5px}.assistant-sub{font-size:11px;color:#777}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}.quick{background:#171717;border:1px solid #292929;color:#bbb;border-radius:8px;padding:9px;font-size:10px;text-align:left}.quick:hover{border-color:var(--gold);color:#fff}.alert{padding:12px;border:1px solid #2a2a2a;border-radius:8px;margin-bottom:8px;font-size:11px}.alert.red{border-color:#5c2929}.alert.orange{border-color:#5c4024}.empty{padding:30px;text-align:center;color:#666;font-size:12px}
-.toast{position:fixed;right:20px;bottom:20px;background:#171717;border:1px solid #333;color:#fff;padding:12px 15px;border-radius:9px;z-index:200;font-size:11px;display:none}.toast.show{display:block}
-@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.member-grid{grid-template-columns:1fr 1fr}.pipeline-board{grid-template-columns:repeat(5,180px)}}
-@media(max-width:720px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.mobile-menu{display:block}.topbar{padding:0 15px}.search{width:145px}.content{padding:18px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.member-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:1fr 1fr}.section-heading{font-size:20px}}
+:root{
+  --bg:#080808;
+  --panel:#111111;
+  --panel2:#161616;
+  --border:#242424;
+  --text:#f4f4f4;
+  --muted:#888;
+  --gold:#d6a94a;
+  --gold2:#f0c866;
+  --green:#38c172;
+  --red:#ef5350;
+  --yellow:#f2c94c;
+  --blue:#4da3ff;
+  --purple:#a78bfa;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,Helvetica,sans-serif;
+}
+
+button,
+input,
+select,
+textarea{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar{
+  width:240px;
+  background:#0c0c0c;
+  border-right:1px solid var(--border);
+  position:fixed;
+  left:0;
+  top:0;
+  bottom:0;
+  overflow-y:auto;
+  z-index:20;
+}
+
+.brand{
+  padding:24px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand img{
+  width:42px;
+  height:42px;
+  object-fit:contain;
+}
+
+.brand-text{
+  line-height:1.1;
+}
+
+.brand-text strong{
+  display:block;
+  font-size:15px;
+}
+
+.brand-text span{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.nav{
+  padding:14px 10px;
+}
+
+.nav-section{
+  color:#555;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  padding:14px 12px 7px;
+}
+
+.nav button{
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#aaa;
+  text-align:left;
+  padding:10px 12px;
+  border-radius:8px;
+  margin-bottom:2px;
+  transition:.2s;
+}
+
+.nav button:hover{
+  background:#171717;
+  color:#fff;
+}
+
+.nav button.active{
+  background:#1d1d1d;
+  color:#fff;
+  border-left:2px solid var(--gold);
+  padding-left:10px;
+}
+
+.nav-icon{
+  display:inline-block;
+  width:23px;
+  opacity:.8;
+}
+
+/* =========================
+   MAIN
+========================= */
+
+.main{
+  margin-left:240px;
+  width:calc(100% - 240px);
+  min-height:100vh;
+}
+
+.topbar{
+  height:70px;
+  border-bottom:1px solid var(--border);
+  background:rgba(8,8,8,.96);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  position:sticky;
+  top:0;
+  z-index:15;
+}
+
+.top-title h1{
+  margin:0;
+  font-size:21px;
+}
+
+.top-title p{
+  margin:3px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.top-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.content{
+  padding:28px;
+  max-width:1700px;
+  margin:auto;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn{
+  border:1px solid var(--border);
+  background:#171717;
+  color:#eee;
+  padding:9px 14px;
+  border-radius:8px;
+  font-size:12px;
+  transition:.2s;
+}
+
+.btn:hover{
+  background:#202020;
+}
+
+.btn-primary{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#090909;
+  font-weight:700;
+}
+
+.btn-primary:hover{
+  background:var(--gold2);
+}
+
+.btn-danger{
+  background:#321414;
+  border-color:#5a2222;
+  color:#ff8c8c;
+}
+
+.btn-small{
+  padding:6px 9px;
+  font-size:11px;
+}
+
+/* =========================
+   CARDS
+========================= */
+
+.grid{
+  display:grid;
+  gap:14px;
+}
+
+.grid-4{
+  grid-template-columns:repeat(4,1fr);
+}
+
+.grid-3{
+  grid-template-columns:repeat(3,1fr);
+}
+
+.grid-2{
+  grid-template-columns:repeat(2,1fr);
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+}
+
+.card-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+
+.card-title h3{
+  margin:0;
+  font-size:14px;
+}
+
+.card-title span{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat{
+  min-height:115px;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat-value{
+  font-size:32px;
+  font-weight:700;
+  margin-top:12px;
+}
+
+.stat-sub{
+  color:#666;
+  font-size:11px;
+  margin-top:5px;
+}
+
+/* =========================
+   SECTION
+========================= */
+
+.section{
+  display:none;
+}
+
+.section.active{
+  display:block;
+}
+
+.page-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:22px;
+  gap:15px;
+}
+
+.page-header h2{
+  margin:0;
+  font-size:22px;
+}
+
+.page-header p{
+  color:var(--muted);
+  margin:5px 0 0;
+  font-size:12px;
+}
+
+.page-actions{
+  display:flex;
+  gap:8px;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-wrap{
+  overflow:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th{
+  text-align:left;
+  color:#666;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  padding:11px;
+  border-bottom:1px solid var(--border);
+}
+
+td{
+  padding:12px 11px;
+  border-bottom:1px solid #1d1d1d;
+  font-size:12px;
+  vertical-align:middle;
+}
+
+tr:hover td{
+  background:#141414;
+}
+
+.empty{
+  text-align:center;
+  padding:35px 15px;
+  color:#666;
+  font-size:12px;
+}
+
+/* =========================
+   BADGES
+========================= */
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:10px;
+  white-space:nowrap;
+  border:1px solid #292929;
+  background:#181818;
+  color:#aaa;
+}
+
+.badge-green{
+  color:#67e69a;
+  border-color:#245737;
+  background:#102117;
+}
+
+.badge-red{
+  color:#ff8585;
+  border-color:#572525;
+  background:#211010;
+}
+
+.badge-yellow{
+  color:#f2d36b;
+  border-color:#57491d;
+  background:#211d0b;
+}
+
+.badge-blue{
+  color:#73baff;
+  border-color:#244c72;
+  background:#101b28;
+}
+
+.badge-purple{
+  color:#c2a8ff;
+  border-color:#443273;
+  background:#181225;
+}
+
+.priority-urgente{
+  color:#ff6868;
+}
+
+.priority-alta{
+  color:#ffad63;
+}
+
+.priority-media{
+  color:#f0d064;
+}
+
+.priority-baja{
+  color:#8c8c8c;
+}
+
+/* =========================
+   TASK LIST
+========================= */
+
+.task-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.task-item{
+  border:1px solid var(--border);
+  background:#121212;
+  border-radius:9px;
+  padding:12px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+
+.task-check{
+  width:20px;
+  height:20px;
+  border:1px solid #444;
+  border-radius:50%;
+  flex:none;
+  background:#0d0d0d;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#000;
+  font-size:11px;
+}
+
+.task-check.done{
+  background:var(--green);
+  border-color:var(--green);
+}
+
+.task-main{
+  min-width:0;
+  flex:1;
+}
+
+.task-name{
+  font-size:13px;
+  font-weight:600;
+}
+
+.task-name.done{
+  text-decoration:line-through;
+  color:#666;
+}
+
+.task-meta{
+  margin-top:5px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  color:#666;
+  font-size:10px;
+}
+
+.task-actions{
+  display:flex;
+  gap:5px;
+}
+
+/* =========================
+   CALENDAR
+========================= */
+
+.calendar-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.calendar-head h3{
+  margin:0;
+  font-size:16px;
+}
+
+.calendar-nav{
+  display:flex;
+  gap:6px;
+}
+
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.calendar-week{
+  background:#0c0c0c;
+  padding:9px;
+  color:#666;
+  font-size:10px;
+  text-transform:uppercase;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.calendar-day{
+  min-height:120px;
+  padding:8px;
+  background:#101010;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.calendar-day.muted{
+  background:#0b0b0b;
+  color:#444;
+}
+
+.calendar-day.today{
+  box-shadow:inset 0 2px 0 var(--gold);
+}
+
+.day-number{
+  font-size:11px;
+  color:#777;
+  margin-bottom:7px;
+}
+
+.calendar-event{
+  font-size:9px;
+  padding:4px 5px;
+  border-radius:4px;
+  margin-bottom:3px;
+  background:#1c1c1c;
+  border-left:2px solid var(--gold);
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+/* =========================
+   PIPELINE
+========================= */
+
+.pipeline{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:8px;
+}
+
+.pipeline-col{
+  min-width:230px;
+  background:#0e0e0e;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+}
+
+.pipeline-title{
+  font-size:11px;
+  color:#aaa;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.production-card{
+  background:#151515;
+  border:1px solid #222;
+  border-radius:8px;
+  padding:10px;
+  margin-bottom:7px;
+}
+
+.production-card strong{
+  font-size:12px;
+}
+
+.production-card small{
+  display:block;
+  color:#666;
+  margin-top:5px;
+  font-size:10px;
+}
+
+/* =========================
+   FILTERS
+========================= */
+
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:15px;
+}
+
+.search{
+  min-width:230px;
+  flex:1;
+}
+
+/* =========================
+   FORM
+========================= */
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+
+.form-group{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.form-group.full{
+  grid-column:1/-1;
+}
+
+.form-group label{
+  color:#888;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.form-control{
+  width:100%;
+  border:1px solid #292929;
+  background:#0d0d0d;
+  color:#eee;
+  border-radius:7px;
+  padding:10px;
+  outline:none;
+}
+
+.form-control:focus{
+  border-color:#555;
+}
+
+textarea.form-control{
+  resize:vertical;
+  min-height:85px;
+}
+
+select.form-control{
+  cursor:pointer;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.78);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:20px;
+}
+
+.modal-overlay.open{
+  display:flex;
+}
+
+.modal{
+  width:min(720px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  background:#121212;
+  border:1px solid #2b2b2b;
+  border-radius:13px;
+  box-shadow:0 30px 100px rgba(0,0,0,.7);
+}
+
+.modal-head{
+  padding:17px 19px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.modal-head h3{
+  margin:0;
+  font-size:16px;
+}
+
+.close{
+  background:none;
+  border:0;
+  color:#777;
+  font-size:22px;
+}
+
+.modal-body{
+  padding:19px;
+}
+
+.modal-footer{
+  padding:15px 19px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  background:#171717;
+  border:1px solid #333;
+  color:#fff;
+  padding:12px 15px;
+  border-radius:8px;
+  font-size:12px;
+  opacity:0;
+  transform:translateY(15px);
+  pointer-events:none;
+  transition:.25s;
+  z-index:200;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+.mobile-menu{
+  display:none;
+}
+
+@media(max-width:1000px){
+
+  .sidebar{
+    width:210px;
+  }
+
+  .main{
+    margin-left:210px;
+    width:calc(100% - 210px);
+  }
+
+  .grid-4{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+}
+
+@media(max-width:760px){
+
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.25s;
+    width:250px;
+  }
+
+  .sidebar.open{
+    transform:translateX(0);
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+  }
+
+  .mobile-menu{
+    display:block;
+  }
+
+  .topbar{
+    padding:0 15px;
+  }
+
+  .content{
+    padding:17px;
+  }
+
+  .grid-4,
+  .grid-3,
+  .grid-2,
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .page-header{
+    flex-direction:column;
+  }
+
+  .calendar{
+    min-width:800px;
+  }
+
+  .calendar-wrap{
+    overflow:auto;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
 <aside class="sidebar" id="sidebar">
+
   <div class="brand">
-    <img src="/logo.png" alt="RC Producciones" onerror="this.style.display='none'">
-    <div><div class="brand-text">RC PRODUCCIONES</div><div class="brand-sub">CONTENT OS · V2</div></div>
+    <img src="/logo.png" alt="RC Producciones">
+    <div class="brand-text">
+      <strong>RC PRODUCCIONES</strong>
+      <span>CONTENT OS</span>
+    </div>
   </div>
-  <div class="nav-title">Principal</div>
-  <button class="nav-item active" data-section="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
-  <button class="nav-item" data-section="tasks"><span class="nav-icon">✓</span>Tareas</button>
-  <button class="nav-item" data-section="calendar"><span class="nav-icon">▦</span>Calendario</button>
-  <button class="nav-item" data-section="myday"><span class="nav-icon">◷</span>Mi día</button>
-  <div class="nav-title">Operación</div>
-  <button class="nav-item" data-section="clients"><span class="nav-icon">◉</span>Clientes</button>
-  <button class="nav-item" data-section="production"><span class="nav-icon">●</span>Producción</button>
-  <button class="nav-item" data-section="content"><span class="nav-icon">▣</span>Contenido</button>
-  <button class="nav-item" data-section="campaigns"><span class="nav-icon">⌁</span>Campañas</button>
-  <button class="nav-item" data-section="meetings"><span class="nav-icon">◌</span>Reuniones</button>
-  <button class="nav-item" data-section="deliveries"><span class="nav-icon">□</span>Entregas</button>
-  <div class="nav-title">Control</div>
-  <button class="nav-item" data-section="team"><span class="nav-icon">♙</span>Equipo</button>
-  <button class="nav-item" data-section="history"><span class="nav-icon">↺</span>Histórico</button>
+
+  <nav class="nav">
+
+    <div class="nav-section">Principal</div>
+
+    <button class="nav-btn active" data-section="dashboard">
+      <span class="nav-icon">⌂</span> Dashboard
+    </button>
+
+    <button class="nav-btn" data-section="tasks">
+      <span class="nav-icon">✓</span> Tareas
+    </button>
+
+    <button class="nav-btn" data-section="calendar">
+      <span class="nav-icon">□</span> Calendario
+    </button>
+
+    <button class="nav-btn" data-section="myday">
+      <span class="nav-icon">◉</span> Mi día
+    </button>
+
+    <div class="nav-section">Gestión</div>
+
+    <button class="nav-btn" data-section="clients">
+      <span class="nav-icon">♙</span> Clientes
+    </button>
+
+    <button class="nav-btn" data-section="production">
+      <span class="nav-icon">●</span> Producción
+    </button>
+
+    <button class="nav-btn" data-section="content">
+      <span class="nav-icon">▣</span> Contenido
+    </button>
+
+    <button class="nav-btn" data-section="campaigns">
+      <span class="nav-icon">◈</span> Campañas
+    </button>
+
+    <button class="nav-btn" data-section="meetings">
+      <span class="nav-icon">◷</span> Reuniones
+    </button>
+
+    <button class="nav-btn" data-section="deliveries">
+      <span class="nav-icon">□</span> Entregas
+    </button>
+
+    <div class="nav-section">Sistema</div>
+
+    <button class="nav-btn" data-section="team">
+      <span class="nav-icon">♟</span> Equipo
+    </button>
+
+    <button class="nav-btn" data-section="history">
+      <span class="nav-icon">↺</span> Histórico
+    </button>
+
+  </nav>
+
 </aside>
 
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
 <main class="main">
+
 <header class="topbar">
-  <div class="topbar-left">
-    <button class="mobile-menu" id="mobileMenu">☰</button>
-    <div><div class="page-title" id="pageTitle">Dashboard</div><div class="page-date" id="pageDate"></div></div>
+
+  <div class="top-title">
+    <button class="btn mobile-menu" id="mobileMenu">☰</button>
+    <h1 id="topTitle">Dashboard</h1>
+    <p id="topSubtitle">Centro de operaciones de RC Producciones</p>
   </div>
-  <div class="topbar-actions">
-    <input class="search" id="globalSearch" type="search" placeholder="Buscar en RC...">
-    <div class="user">RC</div>
+
+  <div class="top-actions">
+
+    <button class="btn" id="globalSearchBtn">
+      Buscar
+    </button>
+
+    <button class="btn btn-primary" id="quickTaskBtn">
+      + Nueva tarea
+    </button>
+
   </div>
+
 </header>
 
 <div class="content">
-<section class="section active" id="dashboard">
-  <div class="welcome"><h1>Buen día, equipo 👋</h1><p>Centro de operación de RC Producciones.</p></div>
-  <div class="stats">
-    <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-value" id="statPending">—</div><div class="stat-meta" id="statToday">Cargando...</div></div>
-    <div class="stat-card"><div class="stat-label">Atrasadas</div><div class="stat-value" id="statOverdue">—</div><div class="stat-meta danger">Requieren atención</div></div>
-    <div class="stat-card"><div class="stat-label">Producciones</div><div class="stat-value" id="statProductions">—</div><div class="stat-meta">Próximos 7 días</div></div>
-    <div class="stat-card"><div class="stat-label">Entregas</div><div class="stat-value" id="statDeliveries">—</div><div class="stat-meta warning">Próximos 7 días</div></div>
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<section class="section active" id="section-dashboard">
+
+  <div class="page-header">
+    <div>
+      <h2>Dashboard</h2>
+      <p>Vista general de las operaciones de RC Producciones.</p>
+    </div>
+
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openModal('productionModal')">
+        + Nueva producción
+      </button>
+    </div>
   </div>
-  <div class="dashboard-grid">
-    <div class="panel"><div class="panel-header"><div class="panel-title">Mis tareas de hoy</div><button class="panel-link" onclick="navigate('tasks')">Ver todas</button></div><div id="todayTasks"></div></div>
-    <div class="panel"><div class="panel-header"><div class="panel-title">Alertas</div></div><div id="alerts"></div></div>
+
+  <div class="grid grid-4">
+
+    <div class="card stat">
+      <div class="stat-label">Tareas pendientes</div>
+      <div class="stat-value" id="dashPending">0</div>
+      <div class="stat-sub">Pendientes actualmente</div>
+    </div>
+
+    <div class="card stat">
+      <div class="stat-label">Atrasadas</div>
+      <div class="stat-value" id="dashOverdue">0</div>
+      <div class="stat-sub">Requieren atención</div>
+    </div>
+
+    <div class="card stat">
+      <div class="stat-label">Producciones</div>
+      <div class="stat-value" id="dashProductions">0</div>
+      <div class="stat-sub">Registradas</div>
+    </div>
+
+    <div class="card stat">
+      <div class="stat-label">Clientes</div>
+      <div class="stat-value" id="dashClients">0</div>
+      <div class="stat-sub">Clientes registrados</div>
+    </div>
+
   </div>
-  <div class="dashboard-grid" style="margin-top:16px">
-    <div class="panel"><div class="panel-header"><div class="panel-title">Próximas producciones</div><button class="panel-link" onclick="navigate('production')">Ver producción</button></div><div id="nextProductions"></div></div>
-    <div class="panel"><div class="panel-header"><div class="panel-title">Próximas entregas</div><button class="panel-link" onclick="navigate('deliveries')">Ver entregas</button></div><div id="nextDeliveries"></div></div>
+
+  <br>
+
+  <div class="grid grid-2">
+
+    <div class="card">
+
+      <div class="card-title">
+        <h3>Mis tareas de hoy</h3>
+        <span id="todayCount">0</span>
+      </div>
+
+      <div class="task-list" id="dashboardTasks"></div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">
+        <h3>Próximas actividades</h3>
+        <span>Calendario</span>
+      </div>
+
+      <div id="dashboardUpcoming"></div>
+
+    </div>
+
   </div>
-</section>
 
-<section class="section" id="tasks">
-  <div class="section-header"><div><div class="section-heading">Tareas</div><div class="section-description">Todo lo que debe hacerse, con responsable, prioridad y fecha.</div></div><button class="primary-btn" onclick="openModal('taskModal')">+ Nueva tarea</button></div>
-  <div class="table-panel">
-    <div class="toolbar" style="padding:14px 14px 0"><select class="filter" id="taskStatusFilter"><option value="">Todos los estados</option><option>Pendiente</option><option>En proceso</option><option>En revisión</option><option>Esperando aprobación</option><option>Aprobada</option><option>Completada</option><option>Cancelada</option></select><select class="filter" id="taskPriorityFilter"><option value="">Todas las prioridades</option><option>Urgente</option><option>Alta</option><option>Media</option><option>Baja</option></select><input class="filter" id="taskSearch" placeholder="Buscar tarea..." style="width:200px"></div>
-    <table><thead><tr><th></th><th>Tarea</th><th>Cliente</th><th>Responsable</th><th>Tipo</th><th>Prioridad</th><th>Estado</th><th>Fecha</th></tr></thead><tbody id="tasksBody"></tbody></table>
+  <br>
+
+  <div class="grid grid-3">
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Entregas próximas</h3>
+      </div>
+      <div id="dashboardDeliveries"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Reuniones</h3>
+      </div>
+      <div id="dashboardMeetings"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Producciones</h3>
+      </div>
+      <div id="dashboardProductionList"></div>
+    </div>
+
   </div>
+
 </section>
 
-<section class="section" id="calendar">
-  <div class="section-header"><div><div class="section-heading">Calendario</div><div class="section-description">Tareas, producciones, reuniones y entregas en un solo lugar.</div></div><button class="primary-btn" onclick="openModal('eventModal')">+ Nuevo evento</button></div>
-  <div class="calendar-panel" style="padding:16px"><div class="calendar-head"><button class="secondary-btn" onclick="changeMonth(-1)">‹</button><strong id="calendarTitle">—</strong><div class="calendar-actions"><button class="secondary-btn" onclick="goToday()">Hoy</button><button class="secondary-btn" onclick="changeMonth(1)">›</button></div></div><div class="calendar-grid" id="calendarGrid"></div></div>
+<!-- =====================================================
+     TASKS
+===================================================== -->
+
+<section class="section" id="section-tasks">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Tareas</h2>
+      <p>Organiza pendientes, procesos, revisiones y tareas completadas.</p>
+    </div>
+
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openTaskModal()">
+        + Nueva tarea
+      </button>
+    </div>
+
+  </div>
+
+  <div class="filters">
+
+    <input
+      class="form-control search"
+      id="taskSearch"
+      placeholder="Buscar tareas..."
+    >
+
+    <select class="form-control" id="taskStatusFilter">
+      <option value="">Todos los estados</option>
+      <option>Pendiente</option>
+      <option>En proceso</option>
+      <option>En revisión</option>
+      <option>Esperando aprobación</option>
+      <option>Aprobada</option>
+      <option>Completada</option>
+      <option>Cancelada</option>
+    </select>
+
+    <select class="form-control" id="taskPriorityFilter">
+      <option value="">Todas las prioridades</option>
+      <option>Urgente</option>
+      <option>Alta</option>
+      <option>Media</option>
+      <option>Baja</option>
+    </select>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Tarea</th>
+            <th>Cliente</th>
+            <th>Responsable</th>
+            <th>Estado</th>
+            <th>Prioridad</th>
+            <th>Vencimiento</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody id="tasksTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="myday">
-  <div class="section-header"><div><div class="section-heading">Mi día</div><div class="section-description" id="myDayDate"></div></div><button class="primary-btn" onclick="openModal('taskModal')">+ Nueva tarea</button></div>
-  <div class="dashboard-grid"><div class="panel"><div class="panel-header"><div class="panel-title">Prioridad de hoy</div></div><div id="myDayTasks"></div></div><div class="panel"><div class="panel-header"><div class="panel-title">Resumen</div></div><div id="myDaySummary"></div></div></div>
+<!-- =====================================================
+     CALENDAR
+===================================================== -->
+
+<section class="section" id="section-calendar">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Calendario</h2>
+      <p>Tareas, producciones, reuniones, entregas y contenidos.</p>
+    </div>
+
+    <div class="page-actions">
+
+      <button class="btn" onclick="changeMonth(-1)">
+        ←
+      </button>
+
+      <button class="btn" onclick="goToday()">
+        Hoy
+      </button>
+
+      <button class="btn" onclick="changeMonth(1)">
+        →
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="calendar-head">
+
+      <h3 id="calendarTitle"></h3>
+
+    </div>
+
+    <div class="calendar-wrap">
+
+      <div class="calendar" id="calendarGrid"></div>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="clients">
-  <div class="section-header"><div><div class="section-heading">Clientes</div><div class="section-description">Clientes, proyectos y actividad relacionada.</div></div><button class="primary-btn" onclick="openModal('clientModal')">+ Nuevo cliente</button></div>
-  <div class="table-panel"><table><thead><tr><th>Cliente</th><th>Empresa / Marca</th><th>Contacto</th><th>Responsable</th><th>Estado</th><th>Inicio</th></tr></thead><tbody id="clientsBody"></tbody></table></div>
+<!-- =====================================================
+     MY DAY
+===================================================== -->
+
+<section class="section" id="section-myday">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Mi día</h2>
+      <p>Todo lo que requiere atención hoy.</p>
+    </div>
+
+  </div>
+
+  <div class="grid grid-3">
+
+    <div class="card stat">
+      <div class="stat-label">Tareas de hoy</div>
+      <div class="stat-value" id="myDayTasksCount">0</div>
+    </div>
+
+    <div class="card stat">
+      <div class="stat-label">Producciones</div>
+      <div class="stat-value" id="myDayProductionCount">0</div>
+    </div>
+
+    <div class="card stat">
+      <div class="stat-label">Reuniones</div>
+      <div class="stat-value" id="myDayMeetingCount">0</div>
+    </div>
+
+  </div>
+
+  <br>
+
+  <div class="card">
+
+    <div class="card-title">
+      <h3>Agenda de hoy</h3>
+    </div>
+
+    <div id="myDayList"></div>
+
+  </div>
+
 </section>
 
-<section class="section" id="production">
-  <div class="section-header"><div><div class="section-heading">Producción audiovisual</div><div class="section-description">Preproducción → grabación → edición → revisión → entrega.</div></div><button class="primary-btn" onclick="openModal('productionModal')">+ Nueva producción</button></div>
-  <div class="pipeline"><div class="pipeline-board" id="productionBoard"></div></div>
+<!-- =====================================================
+     CLIENTS
+===================================================== -->
+
+<section class="section" id="section-clients">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Clientes</h2>
+      <p>Control central de clientes y relaciones activas.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openClientModal()">
+      + Nuevo cliente
+    </button>
+
+  </div>
+
+  <div class="filters">
+
+    <input
+      class="form-control search"
+      id="clientSearch"
+      placeholder="Buscar cliente..."
+    >
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Empresa</th>
+            <th>Contacto</th>
+            <th>Responsable</th>
+            <th>Estado</th>
+            <th>Inicio</th>
+          </tr>
+        </thead>
+
+        <tbody id="clientsTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="content">
-  <div class="section-header"><div><div class="section-heading">Contenido</div><div class="section-description">Del concepto a la publicación y sus métricas.</div></div><button class="primary-btn" onclick="openModal('contentModal')">+ Nuevo contenido</button></div>
-  <div class="table-panel"><div class="toolbar" style="padding:14px 14px 0"><select class="filter" id="contentStatusFilter"><option value="">Todos los estados</option><option>Idea</option><option>Brief</option><option>Guion</option><option>Producción</option><option>Edición</option><option>Revisión</option><option>Aprobado</option><option>Programado</option><option>Publicado</option></select></div><table><thead><tr><th>Contenido</th><th>Cliente</th><th>Plataforma</th><th>Formato</th><th>Estado</th><th>Publicación</th><th>Responsable</th></tr></thead><tbody id="contentBody"></tbody></table></div>
+<!-- =====================================================
+     PRODUCTION
+===================================================== -->
+
+<section class="section" id="section-production">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Producción</h2>
+      <p>Flujo de producción audiovisual de RC Producciones.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openProductionModal()">
+      + Nueva producción
+    </button>
+
+  </div>
+
+  <div class="pipeline" id="productionPipeline"></div>
+
 </section>
 
-<section class="section" id="campaigns">
-  <div class="section-header"><div><div class="section-heading">Campañas</div><div class="section-description">Planificación → configuración → lanzamiento → optimización → reporte.</div></div><button class="primary-btn" onclick="openModal('campaignModal')">+ Nueva campaña</button></div>
-  <div class="table-panel"><table><thead><tr><th>Campaña</th><th>Cliente</th><th>Objetivo</th><th>Estado</th><th>Responsable</th><th>Actualización</th></tr></thead><tbody id="campaignsBody"></tbody></table></div>
+<!-- =====================================================
+     CONTENT
+===================================================== -->
+
+<section class="section" id="section-content">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Contenido</h2>
+      <p>Planificación y seguimiento del contenido.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openContentModal()">
+      + Nuevo contenido
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Contenido</th>
+            <th>Plataforma</th>
+            <th>Formato</th>
+            <th>Cliente</th>
+            <th>Publicación</th>
+            <th>Estado</th>
+            <th>Responsable</th>
+          </tr>
+        </thead>
+
+        <tbody id="contentsTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="meetings">
-  <div class="section-header"><div><div class="section-heading">Reuniones</div><div class="section-description">Agenda y seguimiento.</div></div><button class="primary-btn" onclick="openModal('meetingModal')">+ Nueva reunión</button></div>
-  <div class="table-panel"><table><thead><tr><th>Reunión</th><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Duración</th><th>Notas</th></tr></thead><tbody id="meetingsBody"></tbody></table></div>
+<!-- =====================================================
+     CAMPAIGNS
+===================================================== -->
+
+<section class="section" id="section-campaigns">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Campañas</h2>
+      <p>Planificación, lanzamiento y seguimiento de campañas.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openCampaignModal()">
+      + Nueva campaña
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Campaña</th>
+            <th>Cliente</th>
+            <th>Plataforma</th>
+            <th>Objetivo</th>
+            <th>Inicio</th>
+            <th>Estado</th>
+            <th>Presupuesto</th>
+          </tr>
+        </thead>
+
+        <tbody id="campaignsTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="deliveries">
-  <div class="section-header"><div><div class="section-heading">Entregas</div><div class="section-description">Control de entregables y fechas límite.</div></div><button class="primary-btn" onclick="openModal('deliveryModal')">+ Nueva entrega</button></div>
-  <div class="table-panel"><table><thead><tr><th>Entrega</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th>Responsable</th></tr></thead><tbody id="deliveriesBody"></tbody></table></div>
+<!-- =====================================================
+     MEETINGS
+===================================================== -->
+
+<section class="section" id="section-meetings">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Reuniones</h2>
+      <p>Agenda comercial y operativa.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openMeetingModal()">
+      + Nueva reunión
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Reunión</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Responsable</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody id="meetingsTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="team">
-  <div class="section-header"><div><div class="section-heading">Equipo</div><div class="section-description">Carga de trabajo calculada con las tareas reales.</div></div></div>
-  <div class="member-grid" id="teamGrid"></div>
+<!-- =====================================================
+     DELIVERIES
+===================================================== -->
+
+<section class="section" id="section-deliveries">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Entregas</h2>
+      <p>Control de entregables y fechas de entrega.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="openDeliveryModal()">
+      + Nueva entrega
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Entrega</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Responsable</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody id="deliveriesTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
 </section>
 
-<section class="section" id="history">
-  <div class="section-header"><div><div class="section-heading">Histórico</div><div class="section-description">Registro de actividades. Nada se elimina.</div></div></div>
-  <div class="table-panel"><table><thead><tr><th>Actividad</th><th>Cliente</th><th>Tipo</th><th>Acción</th><th>Fecha</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+<!-- =====================================================
+     TEAM
+===================================================== -->
+
+<section class="section" id="section-team">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Equipo</h2>
+      <p>Roles y responsables dentro de RC Producciones.</p>
+    </div>
+
+  </div>
+
+  <div class="grid grid-3">
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Community Manager</h3>
+      </div>
+      <p class="stat-sub">
+        Gestión de comunidades, publicaciones y seguimiento.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Trafficker Digital</h3>
+      </div>
+      <p class="stat-sub">
+        Campañas, segmentación, optimización y reportes.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Productor Audiovisual</h3>
+      </div>
+      <p class="stat-sub">
+        Planeación y ejecución de producciones.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Creador de Contenido</h3>
+      </div>
+      <p class="stat-sub">
+        Desarrollo de conceptos y piezas.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Editor</h3>
+      </div>
+      <p class="stat-sub">
+        Edición y postproducción audiovisual.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Diseñador</h3>
+      </div>
+      <p class="stat-sub">
+        Diseño de piezas gráficas y contenido.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Dirección</h3>
+      </div>
+      <p class="stat-sub">
+        Dirección estratégica y supervisión general.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>Otro</h3>
+      </div>
+      <p class="stat-sub">
+        Roles adicionales.
+      </p>
+    </div>
+
+  </div>
+
 </section>
+
+<!-- =====================================================
+     HISTORY
+===================================================== -->
+
+<section class="section" id="section-history">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Histórico</h2>
+      <p>Registro permanente de actividad del sistema.</p>
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Acción</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+
+        <tbody id="historyTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
 </div>
 </main>
 </div>
 
-<!-- TASK -->
-<div class="modal-backdrop" id="taskModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nueva tarea</div><button class="close-modal" onclick="closeModal('taskModal')">×</button></div><div class="modal-body"><form id="taskForm"><div class="form-grid">
-<div class="form-group full"><label class="form-label">Nombre</label><input class="form-control" name="name" required placeholder="Ej: Editar Reel campaña Navidad"></div>
-<div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="taskClient"></select></div>
-<div><label class="form-label">Responsable</label><select class="form-control" name="responsible"><option>Community Manager</option><option>Trafficker Digital</option><option>Productor Audiovisual</option><option>Creador de Contenido</option><option>Editor</option><option>Diseñador</option><option>Dirección</option><option>Otro</option></select></div>
-<div><label class="form-label">Tipo</label><select class="form-control" name="type"><option>Community Management</option><option>Producción audiovisual</option><option>Grabación</option><option>Edición</option><option>Diseño</option><option>Publicación</option><option>Reunión</option><option>Entrega</option><option>Campaña</option><option>Trafficking</option><option>Estrategia</option><option>Seguimiento</option><option>Administración</option><option>Otro</option></select></div>
-<div><label class="form-label">Prioridad</label><select class="form-control" name="priority"><option>Media</option><option>Urgente</option><option>Alta</option><option>Baja</option></select></div>
-<div><label class="form-label">Fecha límite</label><input class="form-control" type="date" name="due_date"></div>
-<div><label class="form-label">Hora</label><input class="form-control" type="time" name="due_time"></div>
-<div class="full"><label class="form-label">Descripción / notas</label><textarea class="form-control" name="description" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('taskModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('taskForm','/api/tasks','taskModal')">Crear tarea</button></div></div></div>
+<!-- =====================================================
+     TASK MODAL
+===================================================== -->
 
-<!-- CLIENT -->
-<div class="modal-backdrop" id="clientModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nuevo cliente</div><button class="close-modal" onclick="closeModal('clientModal')">×</button></div><div class="modal-body"><form id="clientForm"><div class="form-grid">
-<div><label class="form-label">Nombre</label><input class="form-control" name="name" required></div><div><label class="form-label">Empresa / Marca</label><input class="form-control" name="company"></div>
-<div><label class="form-label">Contacto</label><input class="form-control" name="contact"></div><div><label class="form-label">Teléfono</label><input class="form-control" name="phone"></div>
-<div><label class="form-label">Email</label><input class="form-control" name="email" type="email"></div><div><label class="form-label">Responsable</label><input class="form-control" name="responsible" value="Dirección"></div>
-<div><label class="form-label">Estado</label><select class="form-control" name="state"><option>Activo</option><option>En espera</option><option>Inactivo</option></select></div><div><label class="form-label">Fecha de inicio</label><input class="form-control" name="start_date" type="date"></div>
-<div class="full"><label class="form-label">Servicios</label><input class="form-control" name="services" placeholder="Producción audiovisual, contenido, pauta..."></div>
-<div class="full"><label class="form-label">Notas</label><textarea class="form-control" name="notes" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('clientModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('clientForm','/api/clients','clientModal')">Crear cliente</button></div></div></div>
+<div class="modal-overlay" id="taskModal">
 
-<!-- PRODUCTION -->
-<div class="modal-backdrop" id="productionModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nueva producción</div><button class="close-modal" onclick="closeModal('productionModal')">×</button></div><div class="modal-body"><form id="productionForm"><div class="form-grid">
-<div class="full"><label class="form-label">Nombre de producción</label><input class="form-control" name="name" required placeholder="Ej: Contenido mensual diciembre"></div>
-<div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="productionClient"></select></div><div><label class="form-label">Proyecto</label><input class="form-control" name="project"></div>
-<div><label class="form-label">Tipo</label><select class="form-control" name="type"><option>Reels</option><option>Fotografía</option><option>Campaña</option><option>Contenido mensual</option><option>Video corporativo</option><option>Otro</option></select></div>
-<div><label class="form-label">Fecha</label><input class="form-control" name="date" type="date" required></div><div><label class="form-label">Hora</label><input class="form-control" name="time" type="time"></div>
-<div><label class="form-label">Lugar</label><input class="form-control" name="location"></div><div><label class="form-label">Responsable</label><select class="form-control" name="responsible"><option>Productor Audiovisual</option><option>Creador de Contenido</option><option>Dirección</option></select></div>
-<div><label class="form-label">Número de piezas</label><input class="form-control" name="pieces" type="number" min="1"></div><div><label class="form-label">Tipo de contenido</label><input class="form-control" name="content_type" placeholder="Reels, fotos, historias..."></div>
-<div><label class="form-label">Modelos / talento</label><input class="form-control" name="models"></div><div><label class="form-label">Duración estimada</label><input class="form-control" name="duration" placeholder="4 horas"></div>
-<div class="full"><label class="form-label">Notas</label><textarea class="form-control" name="notes" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('productionModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('productionForm','/api/productions','productionModal')">Crear producción</button></div></div></div>
+<div class="modal">
 
-<!-- CONTENT -->
-<div class="modal-backdrop" id="contentModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nuevo contenido</div><button class="close-modal" onclick="closeModal('contentModal')">×</button></div><div class="modal-body"><form id="contentForm"><div class="form-grid">
-<div class="full"><label class="form-label">Tema / contenido</label><input class="form-control" name="title" required placeholder="Ej: Reel — Desgranado después del gym"></div>
-<div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="contentClient"></select></div><div><label class="form-label">Responsable</label><select class="form-control" name="responsible"><option>Community Manager</option><option>Creador de Contenido</option><option>Productor Audiovisual</option><option>Editor</option><option>Diseñador</option></select></div>
-<div><label class="form-label">Plataforma</label><select class="form-control" name="platform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div><div><label class="form-label">Formato</label><select class="form-control" name="format"><option>Reel</option><option>Carrusel</option><option>Historia</option><option>Post</option><option>Foto</option></select></div>
-<div><label class="form-label">Objetivo</label><input class="form-control" name="objective"></div><div><label class="form-label">Fecha publicación</label><input class="form-control" name="publish_date" type="date"></div>
-<div class="full"><label class="form-label">CTA</label><input class="form-control" name="cta" placeholder="Escríbenos por WhatsApp"></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('contentModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('contentForm','/api/contents','contentModal')">Crear contenido</button></div></div></div>
+  <div class="modal-head">
+    <h3>Nueva tarea</h3>
+    <button class="close" onclick="closeModal('taskModal')">×</button>
+  </div>
 
-<!-- CAMPAIGN -->
-<div class="modal-backdrop" id="campaignModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nueva campaña</div><button class="close-modal" onclick="closeModal('campaignModal')">×</button></div><div class="modal-body"><form id="campaignForm"><div class="form-grid">
-<div class="full"><label class="form-label">Nombre</label><input class="form-control" name="name" required></div><div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="campaignClient"></select></div>
-<div><label class="form-label">Objetivo</label><select class="form-control" name="objective"><option>Ventas</option><option>Mensajes</option><option>Leads</option><option>Tráfico</option><option>Reconocimiento</option></select></div>
-<div><label class="form-label">Responsable</label><select class="form-control" name="responsible"><option>Trafficker Digital</option><option>Dirección</option></select></div><div><label class="form-label">Estado</label><select class="form-control" name="status"><option>Planificación</option><option>Configuración</option><option>Lanzamiento</option><option>Monitoreo</option><option>Optimización</option><option>Reporte</option></select></div>
-<div class="full"><label class="form-label">Notas</label><textarea class="form-control" name="notes" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('campaignModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('campaignForm','/api/campaigns','campaignModal')">Crear campaña</button></div></div></div>
+  <form id="taskForm">
 
-<!-- MEETING -->
-<div class="modal-backdrop" id="meetingModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nueva reunión</div><button class="close-modal" onclick="closeModal('meetingModal')">×</button></div><div class="modal-body"><form id="meetingForm"><div class="form-grid">
-<div class="full"><label class="form-label">Tema</label><input class="form-control" name="title" required></div><div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="meetingClient"></select></div>
-<div><label class="form-label">Fecha</label><input class="form-control" name="date" type="date" required></div><div><label class="form-label">Hora</label><input class="form-control" name="time" type="time"></div>
-<div><label class="form-label">Duración</label><select class="form-control" name="duration"><option>30 minutos</option><option>45 minutos</option><option>1 hora</option><option>2 horas</option></select></div>
-<div class="full"><label class="form-label">Notas</label><textarea class="form-control" name="notes" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('meetingModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('meetingForm','/api/meetings','meetingModal')">Crear reunión</button></div></div></div>
+    <div class="modal-body">
 
-<!-- DELIVERY -->
-<div class="modal-backdrop" id="deliveryModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nueva entrega</div><button class="close-modal" onclick="closeModal('deliveryModal')">×</button></div><div class="modal-body"><form id="deliveryForm"><div class="form-grid">
-<div class="full"><label class="form-label">Nombre</label><input class="form-control" name="name" required></div><div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="deliveryClient"></select></div>
-<div><label class="form-label">Tipo</label><select class="form-control" name="type"><option>Contenido</option><option>Audiovisual</option><option>Diseño</option><option>Campaña</option><option>Fotografía</option></select></div>
-<div><label class="form-label">Fecha límite</label><input class="form-control" name="due_date" type="date" required></div><div><label class="form-label">Responsable</label><select class="form-control" name="responsible"><option>Productor Audiovisual</option><option>Editor</option><option>Diseñador</option><option>Community Manager</option><option>Dirección</option></select></div>
-<div class="full"><label class="form-label">Notas</label><textarea class="form-control" name="notes" rows="4"></textarea></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('deliveryModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('deliveryForm','/api/deliveries','deliveryModal')">Crear entrega</button></div></div></div>
+      <div class="form-grid">
 
-<!-- EVENT -->
-<div class="modal-backdrop" id="eventModal"><div class="modal"><div class="modal-header"><div class="modal-title">Nuevo evento</div><button class="close-modal" onclick="closeModal('eventModal')">×</button></div><div class="modal-body"><form id="eventForm"><div class="form-grid">
-<div class="full"><label class="form-label">Nombre</label><input class="form-control" name="title" required></div><div><label class="form-label">Tipo</label><select class="form-control" name="type"><option>Producción</option><option>Reunión</option><option>Entrega</option><option>Publicación</option><option>Tarea</option><option>Otro</option></select></div>
-<div><label class="form-label">Cliente</label><select class="form-control" name="client_id" id="eventClient"></select></div><div><label class="form-label">Fecha</label><input class="form-control" name="date" type="date" required></div><div><label class="form-label">Hora</label><input class="form-control" name="time" type="time"></div>
-</div></form></div><div class="modal-footer"><button class="secondary-btn" onclick="closeModal('eventModal')">Cancelar</button><button class="primary-btn" onclick="submitForm('eventForm','/api/events','eventModal')">Crear evento</button></div></div></div>
+        <div class="form-group full">
+          <label>Nombre de la tarea</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group full">
+          <label>Descripción</label>
+          <textarea class="form-control" name="description"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="taskClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id" placeholder="ID del proyecto">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option value="">Sin asignar</option>
+            <option>Community Manager</option>
+            <option>Trafficker Digital</option>
+            <option>Productor Audiovisual</option>
+            <option>Creador de Contenido</option>
+            <option>Editor</option>
+            <option>Diseñador</option>
+            <option>Dirección</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo</label>
+          <select class="form-control" name="type">
+            <option>Community Management</option>
+            <option>Producción audiovisual</option>
+            <option>Grabación</option>
+            <option>Edición</option>
+            <option>Diseño</option>
+            <option>Publicación</option>
+            <option>Reunión</option>
+            <option>Entrega</option>
+            <option>Campaña</option>
+            <option>Trafficking</option>
+            <option>Estrategia</option>
+            <option>Seguimiento</option>
+            <option>Administración</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Pendiente</option>
+            <option>En proceso</option>
+            <option>En revisión</option>
+            <option>Esperando aprobación</option>
+            <option>Aprobada</option>
+            <option>Completada</option>
+            <option>Cancelada</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Prioridad</label>
+          <select class="form-control" name="priority">
+            <option>Urgente</option>
+            <option>Alta</option>
+            <option selected>Media</option>
+            <option>Baja</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de inicio</label>
+          <input class="form-control" type="date" name="start_date">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha límite</label>
+          <input class="form-control" type="date" name="due_date">
+        </div>
+
+        <div class="form-group">
+          <label>Hora</label>
+          <input class="form-control" type="time" name="due_time">
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeModal('taskModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear tarea
+      </button>
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     CLIENT MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="clientModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nuevo cliente</h3>
+    <button class="close" onclick="closeModal('clientModal')">×</button>
+  </div>
+
+  <form id="clientForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre</label>
+          <input class="form-control" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Empresa</label>
+          <input class="form-control" name="company">
+        </div>
+
+        <div class="form-group">
+          <label>Contacto</label>
+          <input class="form-control" name="contact">
+        </div>
+
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input class="form-control" name="phone">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" type="email" name="email">
+        </div>
+
+        <div class="form-group">
+          <label>Redes sociales</label>
+          <input class="form-control" name="social">
+        </div>
+
+        <div class="form-group">
+          <label>Servicios</label>
+          <input class="form-control" name="services">
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto activo</label>
+          <input class="form-control" name="active_project">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option value="">Sin asignar</option>
+            <option>Community Manager</option>
+            <option>Trafficker Digital</option>
+            <option>Productor Audiovisual</option>
+            <option>Creador de Contenido</option>
+            <option>Editor</option>
+            <option>Diseñador</option>
+            <option>Dirección</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Activo</option>
+            <option>Inactivo</option>
+            <option>Prospecto</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de inicio</label>
+          <input class="form-control" type="date" name="start_date">
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('clientModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear cliente
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     PRODUCTION MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="productionModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nueva producción</h3>
+    <button class="close" onclick="closeModal('productionModal')">×</button>
+  </div>
+
+  <form id="productionForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre de producción</label>
+          <input class="form-control" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="productionClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id" placeholder="ID del proyecto">
+        </div>
+
+        <div class="form-group">
+          <label>Tipo</label>
+          <select class="form-control" name="type">
+            <option>Reels</option>
+            <option>Sesión fotográfica</option>
+            <option>Campaña</option>
+            <option>Contenido mensual</option>
+            <option>Grabación</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha</label>
+          <input class="form-control" type="date" name="date">
+        </div>
+
+        <div class="form-group">
+          <label>Hora</label>
+          <input class="form-control" type="time" name="time">
+        </div>
+
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input class="form-control" name="location">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option value="">Sin asignar</option>
+            <option>Productor Audiovisual</option>
+            <option>Dirección</option>
+            <option>Creador de Contenido</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Número de piezas</label>
+          <input class="form-control" type="number" min="0" name="pieces" value="0">
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de contenido</label>
+          <input class="form-control" name="content_type" placeholder="Reels, fotos, historias...">
+        </div>
+
+        <div class="form-group">
+          <label>Modelos</label>
+          <input class="form-control" name="models">
+        </div>
+
+        <div class="form-group">
+          <label>Duración estimada</label>
+          <input class="form-control" name="estimated_duration" placeholder="Ej. 4 horas">
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('productionModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear producción
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     CONTENT MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="contentModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nuevo contenido</h3>
+    <button class="close" onclick="closeModal('contentModal')">×</button>
+  </div>
+
+  <form id="contentForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Título</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="contentClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id">
+        </div>
+
+        <div class="form-group">
+          <label>Plataforma</label>
+          <select class="form-control" name="platform">
+            <option>Instagram</option>
+            <option>Facebook</option>
+            <option>TikTok</option>
+            <option>YouTube</option>
+            <option>WhatsApp</option>
+            <option>Otra</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Formato</label>
+          <select class="form-control" name="format">
+            <option>Reel</option>
+            <option>Carrusel</option>
+            <option>Historia</option>
+            <option>Post</option>
+            <option>Fotografía</option>
+            <option>Video</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Tema</label>
+          <input class="form-control" name="topic">
+        </div>
+
+        <div class="form-group">
+          <label>Objetivo</label>
+          <input class="form-control" name="objective">
+        </div>
+
+        <div class="form-group">
+          <label>CTA</label>
+          <input class="form-control" name="cta">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de publicación</label>
+          <input class="form-control" type="date" name="publish_date">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option value="">Sin asignar</option>
+            <option>Community Manager</option>
+            <option>Creador de Contenido</option>
+            <option>Editor</option>
+            <option>Diseñador</option>
+            <option>Dirección</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Idea</option>
+            <option>Brief</option>
+            <option>Guion</option>
+            <option>Producción</option>
+            <option>Edición</option>
+            <option>Revisión</option>
+            <option>Aprobado</option>
+            <option>Programado</option>
+            <option>Publicado</option>
+            <option>Métricas</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('contentModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear contenido
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     CAMPAIGN MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="campaignModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nueva campaña</h3>
+    <button class="close" onclick="closeModal('campaignModal')">×</button>
+  </div>
+
+  <form id="campaignForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre</label>
+          <input class="form-control" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="campaignClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option>Trafficker Digital</option>
+            <option>Dirección</option>
+            <option>Community Manager</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Plataforma</label>
+          <select class="form-control" name="platform">
+            <option>Meta Ads</option>
+            <option>Google Ads</option>
+            <option>TikTok Ads</option>
+            <option>Otra</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Objetivo</label>
+          <input class="form-control" name="objective">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de inicio</label>
+          <input class="form-control" type="date" name="start_date">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de finalización</label>
+          <input class="form-control" type="date" name="end_date">
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Planificación</option>
+            <option>Configuración</option>
+            <option>Creativos</option>
+            <option>Lanzamiento</option>
+            <option>Monitoreo</option>
+            <option>Optimización</option>
+            <option>Reporte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Presupuesto</label>
+          <input class="form-control" type="number" min="0" name="budget">
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('campaignModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear campaña
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     MEETING MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="meetingModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nueva reunión</h3>
+    <button class="close" onclick="closeModal('meetingModal')">×</button>
+  </div>
+
+  <form id="meetingForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre de la reunión</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="meetingClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option>Dirección</option>
+            <option>Community Manager</option>
+            <option>Trafficker Digital</option>
+            <option>Productor Audiovisual</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha</label>
+          <input class="form-control" type="date" name="date">
+        </div>
+
+        <div class="form-group">
+          <label>Hora</label>
+          <input class="form-control" type="time" name="time">
+        </div>
+
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input class="form-control" name="location">
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Pendiente</option>
+            <option>Completada</option>
+            <option>Cancelada</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('meetingModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear reunión
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     DELIVERY MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="deliveryModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nueva entrega</h3>
+    <button class="close" onclick="closeModal('deliveryModal')">×</button>
+  </div>
+
+  <form id="deliveryForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre de la entrega</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="deliveryClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <select class="form-control" name="responsible">
+            <option>Community Manager</option>
+            <option>Productor Audiovisual</option>
+            <option>Editor</option>
+            <option>Diseñador</option>
+            <option>Dirección</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha</label>
+          <input class="form-control" type="date" name="date">
+        </div>
+
+        <div class="form-group">
+          <label>Hora</label>
+          <input class="form-control" type="time" name="time">
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select class="form-control" name="status">
+            <option>Pendiente</option>
+            <option>En proceso</option>
+            <option>Entregada</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('deliveryModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear entrega
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<!-- =====================================================
+     EVENT MODAL
+===================================================== -->
+
+<div class="modal-overlay" id="eventModal">
+
+<div class="modal">
+
+  <div class="modal-head">
+    <h3>Nuevo evento</h3>
+    <button class="close" onclick="closeModal('eventModal')">×</button>
+  </div>
+
+  <form id="eventForm">
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Nombre</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo</label>
+          <input class="form-control" name="type">
+        </div>
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <select class="form-control" name="client_id" id="eventClient"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Proyecto</label>
+          <input class="form-control" name="project_id">
+        </div>
+
+        <div class="form-group">
+          <label>Fecha</label>
+          <input class="form-control" type="date" name="date">
+        </div>
+
+        <div class="form-group">
+          <label>Hora</label>
+          <input class="form-control" type="time" name="time">
+        </div>
+
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input class="form-control" name="location">
+        </div>
+
+        <div class="form-group">
+          <label>Responsable</label>
+          <input class="form-control" name="responsible">
+        </div>
+
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea class="form-control" name="notes"></textarea>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn" onclick="closeModal('eventModal')">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn btn-primary">
+        Crear evento
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const API='/api';
-const state={clients:[],tasks:[],productions:[],contents:[],campaigns:[],meetings:[],deliveries:[],events:[],history:[],month:new Date()};
-const titles={dashboard:'Dashboard',tasks:'Tareas',calendar:'Calendario',myday:'Mi día',clients:'Clientes',production:'Producción audiovisual',content:'Contenido',campaigns:'Campañas',meetings:'Reuniones',deliveries:'Entregas',team:'Equipo',history:'Histórico'};
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-const dateISO=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const today=dateISO(new Date());
-function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
-function navigate(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));$(name)?.classList.add('active');document.querySelector(`.nav-item[data-section="${name}"]`)?.classList.add('active');$('pageTitle').textContent=titles[name]||'RC Producciones';$('sidebar').classList.remove('open');if(name==='calendar')renderCalendar();if(name==='team')renderTeam()}
-document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>navigate(n.dataset.section));
-$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
-$('pageDate').textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-$('myDayDate').textContent='Tareas, eventos y prioridades de hoy.';
 
-async function api(path,opts={}){
+const API = '/api';
+
+const state = {
+  clients: [],
+  tasks: [],
+  projects: [],
+  productions: [],
+  contents: [],
+  campaigns: [],
+  meetings: [],
+  deliveries: [],
+  events: [],
+  history: [],
+  month: new Date()
+};
+
+/* =====================================================
+   API
+===================================================== */
+
+async function api(path, opts = {}) {
+
   const r = await fetch(API + path, {
     headers: {
       'Content-Type': 'application/json',
@@ -243,130 +2556,2137 @@ async function api(path,opts={}){
     ...opts
   });
 
-  if(!r.ok){
-    let e = 'Error en el servidor';
+  const contentType = r.headers.get('content-type') || '';
 
-    try{
-      const j = await r.json();
-      e = j.error || e;
-    }catch{}
+  if (!r.ok) {
 
-    throw new Error(e);
+    let message = `Error ${r.status}`;
+
+    if (contentType.includes('application/json')) {
+
+      try {
+
+        const data = await r.json();
+
+        message = data.error || message;
+
+      } catch {}
+
+    }
+
+    throw new Error(message);
+  }
+
+  if (!contentType.includes('application/json')) {
+
+    throw new Error(
+      `La API devolvió HTML en lugar de JSON: ${path}`
+    );
+
   }
 
   const data = await r.json();
 
-  // El backend devuelve { success:true, clients:[...] },
-  // { success:true, tasks:[...] }, etc.
-  // Aquí extraemos automáticamente el array correspondiente.
-  if(Array.isArray(data)) return data;
+  if (Array.isArray(data)) return data;
 
-  if(Array.isArray(data.clients)) return data.clients;
-  if(Array.isArray(data.tasks)) return data.tasks;
-  if(Array.isArray(data.productions)) return data.productions;
-  if(Array.isArray(data.contents)) return data.contents;
-  if(Array.isArray(data.campaigns)) return data.campaigns;
-  if(Array.isArray(data.meetings)) return data.meetings;
-  if(Array.isArray(data.deliveries)) return data.deliveries;
-  if(Array.isArray(data.events)) return data.events;
-  if(Array.isArray(data.history)) return data.history;
-  if(Array.isArray(data.results)) return data.results;
+  if (Array.isArray(data.clients)) return data.clients;
+  if (Array.isArray(data.tasks)) return data.tasks;
+  if (Array.isArray(data.projects)) return data.projects;
+  if (Array.isArray(data.productions)) return data.productions;
+  if (Array.isArray(data.contents)) return data.contents;
+  if (Array.isArray(data.campaigns)) return data.campaigns;
+  if (Array.isArray(data.meetings)) return data.meetings;
+  if (Array.isArray(data.deliveries)) return data.deliveries;
+  if (Array.isArray(data.events)) return data.events;
+  if (Array.isArray(data.history)) return data.history;
 
   return data;
 }
 
-async function load(){
-  try{
-    const [clients,tasks,productions,contents,campaigns,meetings,deliveries,events,history]=await Promise.all([
-      api('/clients'),api('/tasks'),api('/productions'),api('/contents'),api('/campaigns'),api('/meetings'),api('/deliveries'),api('/events'),api('/history')
-    ]);
-    state.clients = Array.isArray(clients) ? clients : [];
-state.tasks = Array.isArray(tasks) ? tasks : [];
-state.productions = Array.isArray(productions) ? productions : [];
-state.contents = Array.isArray(contents) ? contents : [];
-state.campaigns = Array.isArray(campaigns) ? campaigns : [];
-state.meetings = Array.isArray(meetings) ? meetings : [];
-state.deliveries = Array.isArray(deliveries) ? deliveries : [];
-state.events = Array.isArray(events) ? events : [];
-state.history = Array.isArray(history) ? history : [];
-    refreshAll();
-  }catch(e){showToast('No se pudieron cargar los datos: '+e.message)}
+/* =====================================================
+   HELPERS
+===================================================== */
+
+function $(id){
+  return document.getElementById(id);
 }
-function refreshAll(){populateClients();renderTasks();renderClients();renderProductions();renderContents();renderCampaigns();renderMeetings();renderDeliveries();renderHistory();renderDashboard();renderMyDay();renderCalendar();renderTeam()}
+
+function escapeHTML(value){
+
+  return String(value ?? '')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+
+}
+
+function today(){
+
+  return new Date().toISOString().slice(0,10);
+
+}
+
+function formatDate(value){
+
+  if(!value) return '—';
+
+  const d = new Date(value + 'T00:00:00');
+
+  if(Number.isNaN(d.getTime())) return value;
+
+  return d.toLocaleDateString('es-CO',{
+    day:'2-digit',
+    month:'2-digit',
+    year:'numeric'
+  });
+
+}
+
+function formatDateLong(value){
+
+  if(!value) return 'Sin fecha';
+
+  const d = new Date(value + 'T00:00:00');
+
+  return d.toLocaleDateString('es-CO',{
+    weekday:'short',
+    day:'2-digit',
+    month:'short'
+  });
+
+}
+
+function getClient(id){
+
+  return state.clients.find(
+    c => Number(c.id) === Number(id)
+  );
+
+}
+
+function clientName(id){
+
+  const c = getClient(id);
+
+  return c
+    ? (c.company || c.name)
+    : '—';
+
+}
+
+function showToast(message){
+
+  const el = $('toast');
+
+  el.textContent = message;
+
+  el.classList.add('show');
+
+  clearTimeout(window.__toastTimer);
+
+  window.__toastTimer = setTimeout(()=>{
+    el.classList.remove('show');
+  },3000);
+
+}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+const sectionTitles = {
+  dashboard:['Dashboard','Centro de operaciones de RC Producciones'],
+  tasks:['Tareas','Organización y seguimiento'],
+  calendar:['Calendario','Agenda general'],
+  myday:['Mi día','Lo que requiere atención hoy'],
+  clients:['Clientes','Control de clientes'],
+  production:['Producción','Producciones audiovisuales'],
+  content:['Contenido','Planificación editorial'],
+  campaigns:['Campañas','Publicidad y tráfico'],
+  meetings:['Reuniones','Agenda comercial y operativa'],
+  deliveries:['Entregas','Control de entregables'],
+  team:['Equipo','Roles y responsables'],
+  history:['Histórico','Registro de actividad']
+};
+
+function navigate(section){
+
+  document.querySelectorAll('.section').forEach(el=>{
+    el.classList.remove('active');
+  });
+
+  const target = $('section-' + section);
+
+  if(target){
+    target.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.classList.toggle(
+      'active',
+      btn.dataset.section === section
+    );
+  });
+
+  const info = sectionTitles[section] || sectionTitles.dashboard;
+
+  $('topTitle').textContent = info[0];
+  $('topSubtitle').textContent = info[1];
+
+  if(window.innerWidth <= 760){
+    $('sidebar').classList.remove('open');
+  }
+
+  if(section === 'calendar'){
+    renderCalendar();
+  }
+
+  if(section === 'production'){
+    renderProductionPipeline();
+  }
+
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+
+  btn.addEventListener('click',()=>{
+
+    navigate(btn.dataset.section);
+
+  });
+
+});
+
+/* =====================================================
+   MODALS
+===================================================== */
+
+function openModal(id){
+
+  $(id).classList.add('open');
+
+  populateClients();
+
+}
+
+function closeModal(id){
+
+  $(id).classList.remove('open');
+
+}
+
+function openTaskModal(){
+
+  $('taskForm').reset();
+
+  openModal('taskModal');
+
+}
+
+function openClientModal(){
+
+  $('clientForm').reset();
+
+  openModal('clientModal');
+
+}
+
+function openProductionModal(){
+
+  $('productionForm').reset();
+
+  openModal('productionModal');
+
+}
+
+function openContentModal(){
+
+  $('contentForm').reset();
+
+  openModal('contentModal');
+
+}
+
+function openCampaignModal(){
+
+  $('campaignForm').reset();
+
+  openModal('campaignModal');
+
+}
+
+function openMeetingModal(){
+
+  $('meetingForm').reset();
+
+  openModal('meetingModal');
+
+}
+
+function openDeliveryModal(){
+
+  $('deliveryForm').reset();
+
+  openModal('deliveryModal');
+
+}
+
+/* =====================================================
+   CLIENT SELECTS
+===================================================== */
+
 function populateClients(){
-  const selects=['taskClient','productionClient','contentClient','campaignClient','meetingClient','deliveryClient','eventClient'];
-  selects.forEach(id=>{const s=$(id);if(!s)return;const current=s.value;s.innerHTML='<option value="">Sin cliente</option>'+state.clients.map(c=>`<option value="${c.id}">${esc(c.name||c.company||'Cliente')} ${c.company&&c.name?'— '+esc(c.company):''}</option>`).join('');s.value=current});
+
+  const selects = [
+    'taskClient',
+    'productionClient',
+    'contentClient',
+    'campaignClient',
+    'meetingClient',
+    'deliveryClient',
+    'eventClient'
+  ];
+
+  selects.forEach(id=>{
+
+    const el = $(id);
+
+    if(!el) return;
+
+    el.innerHTML =
+      `<option value="">Sin cliente</option>` +
+      state.clients.map(c=>`
+        <option value="${c.id}">
+          ${escapeHTML(c.company || c.name)}
+        </option>
+      `).join('');
+
+  });
+
 }
-function clientName(id){const c=state.clients.find(x=>String(x.id)===String(id));return c?c.name||c.company:'—'}
-function statusClass(s){s=String(s||'').toLowerCase();if(s.includes('complet')||s.includes('publicado')||s.includes('aprob'))return'done';if(s.includes('revis')||s.includes('esper'))return'review';if(s.includes('cancel'))return'danger';return'progress'}
-function statusTag(s){return `<span class="status ${statusClass(s)}">${esc(s||'PENDIENTE').toUpperCase()}</span>`}
-function formatDate(v){if(!v)return'—';const d=new Date(v+'T00:00:00');return isNaN(d)?esc(v):d.toLocaleDateString('es-CO',{day:'2-digit',month:'short'})}
-function isCompleted(t){return String(t.status||'').toLowerCase()==='completada'||String(t.status||'').toLowerCase()==='completed'}
-function overdue(t){return t.due_date && t.due_date<today && !isCompleted(t)&&String(t.status||'').toLowerCase()!=='cancelada'}
 
-function renderTasks(){
- const sf=$('taskStatusFilter')?.value||'',pf=$('taskPriorityFilter')?.value||'',q=($('taskSearch')?.value||'').toLowerCase();
- const rows=state.tasks.filter(t=>(!sf||t.status===sf)&&(!pf||t.priority===pf)&&(!q||JSON.stringify(t).toLowerCase().includes(q)));
- $('tasksBody').innerHTML=rows.length?rows.map(t=>`<tr><td><button class="task-check ${isCompleted(t)?'done':''}" onclick="toggleTask(${t.id},'${esc(t.status||'Pendiente')}')">${isCompleted(t)?'✓':''}</button></td><td><strong>${esc(t.name||t.title||'Sin nombre')}</strong><div class="muted">${esc(t.description||'')}</div></td><td>${esc(clientName(t.client_id)||t.client||'—')}</td><td>${esc(t.responsible||'—')}</td><td>${esc(t.type||'—')}</td><td>${statusTag(t.priority||'Media')}</td><td>${statusTag(t.status||'Pendiente')}</td><td>${overdue(t)?'<span style="color:var(--red)">Atrasada · '+formatDate(t.due_date)+'</span>':formatDate(t.due_date)}</td></tr>`).join(''):'<tr><td colspan="8"><div class="empty">No hay tareas con estos filtros.</div></td></tr>';
-}
-$('taskStatusFilter').onchange=renderTasks;$('taskPriorityFilter').onchange=renderTasks;$('taskSearch').oninput=renderTasks;
-async function toggleTask(id,status){const next=isCompleted({status})?'En proceso':'Completada';try{await api('/tasks/'+id+'/status',{method:'PATCH',body:JSON.stringify({status:next})});showToast(next==='Completada'?'Tarea completada':'Tarea reabierta');load()}catch(e){showToast(e.message)}}
+/* =====================================================
+   REFRESH
+===================================================== */
 
-function renderClients(){$('clientsBody').innerHTML=state.clients.length?state.clients.map(c=>`<tr><td><strong>${esc(c.name||'—')}</strong></td><td>${esc(c.company||'—')}</td><td>${esc(c.phone||c.email||c.contact||'—')}</td><td>${esc(c.responsible||'—')}</td><td>${statusTag(c.state||'Activo')}</td><td>${formatDate(c.start_date)}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">Aún no hay clientes.</div></td></tr>'}
+function refreshAll(){
 
-function renderProductions(){
- const stages=['Preproducción','Programada','Grabación','Edición','Revisión'];
- const map={};stages.forEach(s=>map[s]=[]);
- state.productions.forEach(p=>{let s=p.status||p.stage||'Preproducción';if(!map[s])s=s.toLowerCase().includes('grab')?'Grabación':s.toLowerCase().includes('edit')?'Edición':s.toLowerCase().includes('revis')?'Revisión':s.toLowerCase().includes('program')?'Programada':'Preproducción';map[s].push(p)});
- $('productionBoard').innerHTML=stages.map(s=>`<div class="pipeline-column"><div class="pipeline-title">${s} <span style="float:right">${map[s].length}</span></div>${map[s].length?map[s].map(p=>`<div class="production-card"><h4>${esc(p.name||p.title||'Producción')}</h4><p>${esc(p.type||'Audiovisual')} · ${formatDate(p.date||p.shoot_date)}</p><div class="production-client">${esc(clientName(p.client_id)||p.client||'Sin cliente')}</div></div>`).join(''):'<div class="muted" style="font-size:10px;padding:10px 0">Sin producciones</div>'}</div>`).join('')
+  renderDashboard();
+  renderTasks();
+  renderClients();
+  renderProductionPipeline();
+  renderContents();
+  renderCampaigns();
+  renderMeetings();
+  renderDeliveries();
+  renderHistory();
+  renderMyDay();
+
+  populateClients();
+
 }
 
-function renderContents(){const f=$('contentStatusFilter').value||'';const rows=state.contents.filter(c=>!f||c.status===f);$('contentBody').innerHTML=rows.length?rows.map(c=>`<tr><td><strong>${esc(c.title||c.name||'Sin título')}</strong></td><td>${esc(clientName(c.client_id)||c.client||'—')}</td><td>${esc(c.platform||'—')}</td><td>${esc(c.format||'—')}</td><td>${statusTag(c.status||'Idea')}</td><td>${formatDate(c.publish_date||c.date)}</td><td>${esc(c.responsible||'—')}</td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">No hay contenido.</div></td></tr>'}
-$('contentStatusFilter').onchange=renderContents;
-function renderCampaigns(){$('campaignsBody').innerHTML=state.campaigns.length?state.campaigns.map(c=>`<tr><td><strong>${esc(c.name||c.title)}</strong></td><td>${esc(clientName(c.client_id)||c.client||'—')}</td><td>${esc(c.objective||'—')}</td><td>${statusTag(c.status||'Planificación')}</td><td>${esc(c.responsible||'Trafficker Digital')}</td><td>${formatDate(c.updated_at||c.created_at)}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">No hay campañas.</div></td></tr>'}
-function renderMeetings(){$('meetingsBody').innerHTML=state.meetings.length?state.meetings.map(m=>`<tr><td><strong>${esc(m.title||m.name)}</strong></td><td>${esc(clientName(m.client_id)||m.client||'—')}</td><td>${formatDate(m.date||m.meeting_date)}</td><td>${esc(m.time||'—')}</td><td>${esc(m.duration||'—')}</td><td class="muted">${esc(m.notes||'—')}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">No hay reuniones.</div></td></tr>'}
-function renderDeliveries(){$('deliveriesBody').innerHTML=state.deliveries.length?state.deliveries.map(d=>`<tr><td><strong>${esc(d.name||d.title)}</strong></td><td>${esc(clientName(d.client_id)||d.client||'—')}</td><td>${esc(d.type||'—')}</td><td>${statusTag(d.status||'Pendiente')}</td><td>${overdue({due_date:d.due_date,status:d.status})?'<span style="color:var(--red)">Atrasada</span> ':''}${formatDate(d.due_date)}</td><td>${esc(d.responsible||'—')}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">No hay entregas.</div></td></tr>'}
-function renderHistory(){$('historyBody').innerHTML=state.history.length?state.history.map(h=>`<tr><td>${esc(h.entity_name||h.name||h.title||'Actividad')}</td><td>${esc(clientName(h.client_id)||h.client||'—')}</td><td>${esc(h.entity_type||h.type||'—')}</td><td>${esc(h.action||h.event||'—')}</td><td>${formatDate((h.created_at||'').slice(0,10))}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">Aún no hay historial.</div></td></tr>'}
+/* =====================================================
+   LOAD
+===================================================== */
+
+async function load(){
+
+  try{
+
+    const [
+      clients,
+      tasks,
+      productions,
+      contents,
+      campaigns,
+      meetings,
+      deliveries,
+      events,
+      history
+    ] = await Promise.all([
+
+      api('/clients'),
+      api('/tasks'),
+      api('/productions'),
+      api('/contents'),
+      api('/campaigns'),
+      api('/meetings'),
+      api('/deliveries'),
+      api('/events'),
+      api('/history')
+
+    ]);
+
+    state.clients =
+      Array.isArray(clients) ? clients : [];
+
+    state.tasks =
+      Array.isArray(tasks) ? tasks : [];
+
+    state.productions =
+      Array.isArray(productions) ? productions : [];
+
+    state.contents =
+      Array.isArray(contents) ? contents : [];
+
+    state.campaigns =
+      Array.isArray(campaigns) ? campaigns : [];
+
+    state.meetings =
+      Array.isArray(meetings) ? meetings : [];
+
+    state.deliveries =
+      Array.isArray(deliveries) ? deliveries : [];
+
+    state.events =
+      Array.isArray(events) ? events : [];
+
+    state.history =
+      Array.isArray(history) ? history : [];
+
+    refreshAll();
+
+  }catch(e){
+
+    console.error(e);
+
+    showToast(
+      'No se pudieron cargar los datos: ' + e.message
+    );
+
+  }
+
+}
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
 
 function renderDashboard(){
- const pending=state.tasks.filter(t=>!isCompleted(t)&&String(t.status||'').toLowerCase()!=='cancelada');
- const td=state.tasks.filter(t=>t.due_date===today&&!isCompleted(t));
- const ov=state.tasks.filter(overdue);
- $('statPending').textContent=pending.length;$('statToday').textContent=td.length+' para hoy';$('statOverdue').textContent=ov.length;
- const end=new Date();end.setDate(end.getDate()+7);const endISO=dateISO(end);
- $('statProductions').textContent=state.productions.filter(p=>(p.date||p.shoot_date)>=today&&(p.date||p.shoot_date)<=endISO).length;
- $('statDeliveries').textContent=state.deliveries.filter(d=>d.due_date>=today&&d.due_date<=endISO).length;
- $('todayTasks').innerHTML=td.length?td.slice(0,7).map(t=>`<div class="task-row"><button class="task-check" onclick="toggleTask(${t.id})"></button><div class="task-info"><div class="task-name">${esc(t.name||t.title)}</div><div class="task-client">${esc(clientName(t.client_id)||'Sin cliente')} · ${esc(t.responsible||'Sin responsable')}</div></div>${statusTag(t.priority||'Media')}</div>`).join(''):'<div class="empty">No tienes tareas para hoy.</div>';
- $('alerts').innerHTML=ov.length?ov.slice(0,6).map(t=>`<div class="alert red"><strong>${esc(t.name||t.title)}</strong><br><span class="muted">${esc(clientName(t.client_id)||'Sin cliente')} · venció ${formatDate(t.due_date)}</span></div>`).join(''):'<div class="alert">✓ No hay tareas atrasadas.</div>';
- const nextP=state.productions.filter(p=>(p.date||p.shoot_date)>=today).sort((a,b)=>String(a.date||a.shoot_date).localeCompare(String(b.date||b.shoot_date))).slice(0,5);
- $('nextProductions').innerHTML=nextP.length?nextP.map(p=>`<div class="task-row"><div class="task-info"><div class="task-name">${esc(p.name||p.title)}</div><div class="task-client">${formatDate(p.date||p.shoot_date)} · ${esc(clientName(p.client_id)||'Sin cliente')}</div></div>${statusTag(p.status||'Preproducción')}</div>`).join(''):'<div class="empty">No hay producciones próximas.</div>';
- const nextD=state.deliveries.filter(d=>d.due_date>=today).sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
- $('nextDeliveries').innerHTML=nextD.length?nextD.map(d=>`<div class="task-row"><div class="task-info"><div class="task-name">${esc(d.name||d.title)}</div><div class="task-client">${formatDate(d.due_date)} · ${esc(clientName(d.client_id)||'Sin cliente')}</div></div>${statusTag(d.status||'Pendiente')}</div>`).join(''):'<div class="empty">No hay entregas próximas.</div>';
+
+  const pending =
+    state.tasks.filter(t =>
+      !['Completada','Cancelada'].includes(t.status)
+    );
+
+  const overdue =
+    state.tasks.filter(t =>
+      t.due_date &&
+      t.due_date < today() &&
+      !['Completada','Cancelada'].includes(t.status)
+    );
+
+  const todayTasks =
+    state.tasks.filter(t =>
+      t.due_date === today()
+    );
+
+  $('dashPending').textContent = pending.length;
+  $('dashOverdue').textContent = overdue.length;
+  $('dashProductions').textContent =
+    state.productions.length;
+  $('dashClients').textContent =
+    state.clients.length;
+
+  $('todayCount').textContent =
+    todayTasks.length;
+
+  $('dashboardTasks').innerHTML =
+    renderTaskList(todayTasks.slice(0,8));
+
+  if(!todayTasks.length){
+
+    $('dashboardTasks').innerHTML =
+      `<div class="empty">No tienes tareas para hoy.</div>`;
+
+  }
+
+  const upcoming = [];
+
+  state.productions.forEach(p=>{
+    if(p.date){
+      upcoming.push({
+        date:p.date,
+        type:'Producción',
+        title:p.name
+      });
+    }
+  });
+
+  state.meetings.forEach(m=>{
+    if(m.date){
+      upcoming.push({
+        date:m.date,
+        type:'Reunión',
+        title:m.title
+      });
+    }
+  });
+
+  state.deliveries.forEach(d=>{
+    if(d.date){
+      upcoming.push({
+        date:d.date,
+        type:'Entrega',
+        title:d.title
+      });
+    }
+  });
+
+  upcoming.sort((a,b)=>
+    a.date.localeCompare(b.date)
+  );
+
+  $('dashboardUpcoming').innerHTML =
+    upcoming.slice(0,8).map(item=>`
+
+      <div class="task-item">
+
+        <div class="task-main">
+
+          <div class="task-name">
+            ${escapeHTML(item.title)}
+          </div>
+
+          <div class="task-meta">
+            <span>${escapeHTML(item.type)}</span>
+            <span>•</span>
+            <span>${formatDate(item.date)}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    `).join('');
+
+  if(!upcoming.length){
+
+    $('dashboardUpcoming').innerHTML =
+      `<div class="empty">No hay actividades próximas.</div>`;
+
+  }
+
+  $('dashboardDeliveries').innerHTML =
+    state.deliveries
+      .filter(d=>d.date)
+      .sort((a,b)=>a.date.localeCompare(b.date))
+      .slice(0,5)
+      .map(d=>`
+
+        <div class="task-item">
+
+          <div class="task-main">
+
+            <div class="task-name">
+              ${escapeHTML(d.title)}
+            </div>
+
+            <div class="task-meta">
+              ${escapeHTML(clientName(d.client_id))}
+              • ${formatDate(d.date)}
+            </div>
+
+          </div>
+
+        </div>
+
+      `).join('');
+
+  if(!state.deliveries.length){
+
+    $('dashboardDeliveries').innerHTML =
+      `<div class="empty">No hay entregas.</div>`;
+
+  }
+
+  $('dashboardMeetings').innerHTML =
+    state.meetings
+      .filter(m=>m.date)
+      .sort((a,b)=>
+        (a.date+a.time).localeCompare(
+          b.date+b.time
+        )
+      )
+      .slice(0,5)
+      .map(m=>`
+
+        <div class="task-item">
+
+          <div class="task-main">
+
+            <div class="task-name">
+              ${escapeHTML(m.title)}
+            </div>
+
+            <div class="task-meta">
+              ${formatDate(m.date)}
+              ${m.time ? '• '+escapeHTML(m.time) : ''}
+            </div>
+
+          </div>
+
+        </div>
+
+      `).join('');
+
+  if(!state.meetings.length){
+
+    $('dashboardMeetings').innerHTML =
+      `<div class="empty">No hay reuniones.</div>`;
+
+  }
+
+  $('dashboardProductionList').innerHTML =
+    state.productions
+      .slice()
+      .sort((a,b)=>
+        (a.date || '').localeCompare(
+          b.date || ''
+        )
+      )
+      .slice(0,5)
+      .map(p=>`
+
+        <div class="task-item">
+
+          <div class="task-main">
+
+            <div class="task-name">
+              ${escapeHTML(p.name)}
+            </div>
+
+            <div class="task-meta">
+              ${escapeHTML(p.status || 'Preproducción')}
+              ${p.date ? '• '+formatDate(p.date) : ''}
+            </div>
+
+          </div>
+
+        </div>
+
+      `).join('');
+
+  if(!state.productions.length){
+
+    $('dashboardProductionList').innerHTML =
+      `<div class="empty">No hay producciones.</div>`;
+
+  }
+
 }
-function renderMyDay(){const arr=state.tasks.filter(t=>t.due_date===today&&!isCompleted(t));$('myDayTasks').innerHTML=arr.length?arr.map(t=>`<div class="task-row"><button class="task-check" onclick="toggleTask(${t.id})"></button><div class="task-info"><div class="task-name">${esc(t.name||t.title)}</div><div class="task-client">${esc(t.responsible||'—')} · ${esc(t.type||'—')}</div></div>${statusTag(t.priority||'Media')}</div>`).join(''):'<div class="empty">Día despejado.</div>';$('myDaySummary').innerHTML=`<div class="alert">Pendientes hoy: <strong>${arr.length}</strong></div><div class="alert">Atrasadas: <strong>${state.tasks.filter(overdue).length}</strong></div><div class="alert">Producciones próximas: <strong>${state.productions.filter(p=>(p.date||p.shoot_date)>=today).length}</strong></div>`}
+
+function renderTaskList(tasks){
+
+  return tasks.map(t=>`
+
+    <div class="task-item">
+
+      <button
+        class="task-check ${t.status === 'Completada' ? 'done':''}"
+        onclick="toggleTask(${t.id}, '${t.status === 'Completada' ? 'Pendiente':'Completada'}')"
+      >
+        ${t.status === 'Completada' ? '✓':''}
+      </button>
+
+      <div class="task-main">
+
+        <div class="task-name ${t.status === 'Completada' ? 'done':''}">
+          ${escapeHTML(t.title)}
+        </div>
+
+        <div class="task-meta">
+
+          <span>${escapeHTML(clientName(t.client_id))}</span>
+
+          ${t.due_date
+            ? `<span>• ${formatDate(t.due_date)}</span>`
+            : ''
+          }
+
+          ${t.responsible
+            ? `<span>• ${escapeHTML(t.responsible)}</span>`
+            : ''
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  `).join('');
+
+}
+
+/* =====================================================
+   TASKS
+===================================================== */
+
+function renderTasks(){
+
+  const search =
+    ($('taskSearch')?.value || '')
+      .toLowerCase();
+
+  const status =
+    $('taskStatusFilter')?.value || '';
+
+  const priority =
+    $('taskPriorityFilter')?.value || '';
+
+  let tasks = state.tasks.filter(t=>{
+
+    const text = `
+      ${t.title || ''}
+      ${t.description || ''}
+      ${t.responsible || ''}
+    `.toLowerCase();
+
+    if(search && !text.includes(search)){
+      return false;
+    }
+
+    if(status && t.status !== status){
+      return false;
+    }
+
+    if(priority && t.priority !== priority){
+      return false;
+    }
+
+    return true;
+
+  });
+
+  const tbody = $('tasksTable');
+
+  if(!tasks.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="7" class="empty">
+          No hay tareas para mostrar.
+        </td>
+      </tr>`;
+
+    return;
+  }
+
+  tbody.innerHTML = tasks.map(t=>{
+
+    const overdue =
+      t.due_date &&
+      t.due_date < today() &&
+      !['Completada','Cancelada'].includes(t.status);
+
+    return `
+
+      <tr>
+
+        <td>
+          <strong>
+            ${escapeHTML(t.title)}
+          </strong>
+
+          ${t.type
+            ? `<div class="task-meta">
+                ${escapeHTML(t.type)}
+              </div>`
+            : ''
+          }
+
+        </td>
+
+        <td>
+          ${escapeHTML(clientName(t.client_id))}
+        </td>
+
+        <td>
+          ${escapeHTML(t.responsible || 'Sin asignar')}
+        </td>
+
+        <td>
+          <span class="badge ${statusClass(t.status)}">
+            ${escapeHTML(t.status || 'Pendiente')}
+          </span>
+        </td>
+
+        <td>
+          <span class="priority-${String(t.priority || 'Media').toLowerCase()}">
+            ${escapeHTML(t.priority || 'Media')}
+          </span>
+        </td>
+
+        <td>
+          <span class="${overdue ? 'priority-urgente':''}">
+            ${formatDate(t.due_date)}
+          </span>
+        </td>
+
+        <td>
+          <button
+            class="btn btn-small"
+            onclick="toggleTask(${t.id}, '${t.status === 'Completada' ? 'Pendiente':'Completada'}')"
+          >
+            ${t.status === 'Completada' ? 'Reabrir':'Completar'}
+          </button>
+        </td>
+
+      </tr>
+
+    `;
+
+  }).join('');
+
+}
+
+function statusClass(status){
+
+  const s = String(status || '').toLowerCase();
+
+  if(s.includes('complet') ||
+     s.includes('aprob')) return 'badge-green';
+
+  if(s.includes('cancel')) return 'badge-red';
+
+  if(s.includes('revisi') ||
+     s.includes('esperando')) return 'badge-yellow';
+
+  if(s.includes('proceso')) return 'badge-blue';
+
+  return '';
+
+}
+
+async function toggleTask(id,status){
+
+  try{
+
+    await api(`/tasks/${id}/status`,{
+      method:'PATCH',
+      body:JSON.stringify({status})
+    });
+
+    showToast(
+      status === 'Completada'
+        ? 'Tarea completada'
+        : 'Tarea reabierta'
+    );
+
+    await load();
+
+  }catch(e){
+
+    showToast(e.message);
+
+  }
+
+}
+
+/* =====================================================
+   CLIENTS
+===================================================== */
+
+function renderClients(){
+
+  const search =
+    ($('clientSearch')?.value || '')
+      .toLowerCase();
+
+  const clients =
+    state.clients.filter(c=>{
+
+      const text = `
+        ${c.name || ''}
+        ${c.company || ''}
+        ${c.contact || ''}
+      `.toLowerCase();
+
+      return !search || text.includes(search);
+
+    });
+
+  const tbody = $('clientsTable');
+
+  if(!clients.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="6" class="empty">
+          No hay clientes registrados.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    clients.map(c=>`
+
+      <tr>
+
+        <td>
+          <strong>
+            ${escapeHTML(c.name)}
+          </strong>
+        </td>
+
+        <td>
+          ${escapeHTML(c.company || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(c.contact || c.phone || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(c.responsible || 'Sin asignar')}
+        </td>
+
+        <td>
+          <span class="badge ${
+            c.status === 'Activo'
+              ? 'badge-green'
+              : ''
+          }">
+            ${escapeHTML(c.status || 'Activo')}
+          </span>
+        </td>
+
+        <td>
+          ${formatDate(c.start_date)}
+        </td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   PRODUCTION
+===================================================== */
+
+const productionStages = [
+  'Preproducción',
+  'Programada',
+  'Grabación',
+  'Material respaldado',
+  'Edición',
+  'Revisión',
+  'Correcciones',
+  'Aprobada',
+  'Entregada'
+];
+
+function renderProductionPipeline(){
+
+  const container =
+    $('productionPipeline');
+
+  container.innerHTML =
+    productionStages.map(stage=>{
+
+      const productions =
+        state.productions.filter(
+          p => (p.status || 'Preproducción') === stage
+        );
+
+      return `
+
+        <div class="pipeline-col">
+
+          <div class="pipeline-title">
+
+            <span>
+              ${escapeHTML(stage)}
+            </span>
+
+            <span>
+              ${productions.length}
+            </span>
+
+          </div>
+
+          ${
+            productions.length
+              ? productions.map(p=>`
+
+                <div class="production-card">
+
+                  <strong>
+                    ${escapeHTML(p.name)}
+                  </strong>
+
+                  <small>
+                    ${escapeHTML(clientName(p.client_id))}
+                  </small>
+
+                  ${
+                    p.date
+                      ? `<small>${formatDate(p.date)}</small>`
+                      : ''
+                  }
+
+                  ${
+                    p.location
+                      ? `<small>${escapeHTML(p.location)}</small>`
+                      : ''
+                  }
+
+                </div>
+
+              `).join('')
+              : `<div class="empty">Sin producciones</div>`
+          }
+
+        </div>
+
+      `;
+
+    }).join('');
+
+}
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+function renderContents(){
+
+  const tbody = $('contentsTable');
+
+  if(!state.contents.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="7" class="empty">
+          No hay contenidos registrados.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    state.contents.map(c=>`
+
+      <tr>
+
+        <td>
+          <strong>${escapeHTML(c.title)}</strong>
+
+          ${
+            c.topic
+              ? `<div class="task-meta">
+                  ${escapeHTML(c.topic)}
+                </div>`
+              : ''
+          }
+
+        </td>
+
+        <td>${escapeHTML(c.platform || '—')}</td>
+
+        <td>${escapeHTML(c.format || '—')}</td>
+
+        <td>${escapeHTML(clientName(c.client_id))}</td>
+
+        <td>${formatDate(c.publish_date)}</td>
+
+        <td>
+          <span class="badge">
+            ${escapeHTML(c.status || 'Idea')}
+          </span>
+        </td>
+
+        <td>${escapeHTML(c.responsible || '—')}</td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   CAMPAIGNS
+===================================================== */
+
+function renderCampaigns(){
+
+  const tbody = $('campaignsTable');
+
+  if(!state.campaigns.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="7" class="empty">
+          No hay campañas registradas.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    state.campaigns.map(c=>`
+
+      <tr>
+
+        <td>
+          <strong>
+            ${escapeHTML(c.name)}
+          </strong>
+        </td>
+
+        <td>
+          ${escapeHTML(clientName(c.client_id))}
+        </td>
+
+        <td>
+          ${escapeHTML(c.platform || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(c.objective || '—')}
+        </td>
+
+        <td>
+          ${formatDate(c.start_date)}
+        </td>
+
+        <td>
+          <span class="badge badge-blue">
+            ${escapeHTML(c.status || 'Planificación')}
+          </span>
+        </td>
+
+        <td>
+          ${
+            Number(c.budget)
+              ? '$ ' + Number(c.budget).toLocaleString('es-CO')
+              : '—'
+          }
+        </td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   MEETINGS
+===================================================== */
+
+function renderMeetings(){
+
+  const tbody = $('meetingsTable');
+
+  if(!state.meetings.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="7" class="empty">
+          No hay reuniones registradas.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    state.meetings.map(m=>`
+
+      <tr>
+
+        <td>
+          <strong>${escapeHTML(m.title)}</strong>
+        </td>
+
+        <td>
+          ${escapeHTML(clientName(m.client_id))}
+        </td>
+
+        <td>
+          ${formatDate(m.date)}
+        </td>
+
+        <td>
+          ${escapeHTML(m.time || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(m.responsible || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(m.location || '—')}
+        </td>
+
+        <td>
+          <span class="badge">
+            ${escapeHTML(m.status || 'Pendiente')}
+          </span>
+        </td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   DELIVERIES
+===================================================== */
+
+function renderDeliveries(){
+
+  const tbody = $('deliveriesTable');
+
+  if(!state.deliveries.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="6" class="empty">
+          No hay entregas registradas.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    state.deliveries.map(d=>`
+
+      <tr>
+
+        <td>
+          <strong>${escapeHTML(d.title)}</strong>
+        </td>
+
+        <td>
+          ${escapeHTML(clientName(d.client_id))}
+        </td>
+
+        <td>
+          ${formatDate(d.date)}
+        </td>
+
+        <td>
+          ${escapeHTML(d.time || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(d.responsible || '—')}
+        </td>
+
+        <td>
+          <span class="badge ${
+            d.status === 'Entregada'
+              ? 'badge-green'
+              : ''
+          }">
+            ${escapeHTML(d.status || 'Pendiente')}
+          </span>
+        </td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+function renderHistory(){
+
+  const tbody = $('historyTable');
+
+  if(!state.history.length){
+
+    tbody.innerHTML =
+      `<tr>
+        <td colspan="4" class="empty">
+          No hay actividad registrada.
+        </td>
+      </tr>`;
+
+    return;
+
+  }
+
+  tbody.innerHTML =
+    state.history.map(h=>`
+
+      <tr>
+
+        <td>
+          ${escapeHTML(
+            h.created_at
+              ? new Date(h.created_at).toLocaleString('es-CO')
+              : '—'
+          )}
+        </td>
+
+        <td>
+          <span class="badge">
+            ${escapeHTML(h.entity_type || '—')}
+          </span>
+        </td>
+
+        <td>
+          ${escapeHTML(h.action || '—')}
+        </td>
+
+        <td>
+          ${escapeHTML(h.description || '—')}
+        </td>
+
+      </tr>
+
+    `).join('');
+
+}
+
+/* =====================================================
+   MY DAY
+===================================================== */
+
+function renderMyDay(){
+
+  const current = today();
+
+  const tasks =
+    state.tasks.filter(t=>
+      t.due_date === current
+    );
+
+  const productions =
+    state.productions.filter(p=>
+      p.date === current
+    );
+
+  const meetings =
+    state.meetings.filter(m=>
+      m.date === current
+    );
+
+  $('myDayTasksCount').textContent =
+    tasks.length;
+
+  $('myDayProductionCount').textContent =
+    productions.length;
+
+  $('myDayMeetingCount').textContent =
+    meetings.length;
+
+  const activities = [];
+
+  tasks.forEach(t=>{
+    activities.push({
+      time:t.due_time || '',
+      type:'Tarea',
+      title:t.title,
+      extra:t.responsible || ''
+    });
+  });
+
+  productions.forEach(p=>{
+    activities.push({
+      time:p.time || '',
+      type:'Producción',
+      title:p.name,
+      extra:p.location || ''
+    });
+  });
+
+  meetings.forEach(m=>{
+    activities.push({
+      time:m.time || '',
+      type:'Reunión',
+      title:m.title,
+      extra:m.location || ''
+    });
+  });
+
+  activities.sort((a,b)=>
+    a.time.localeCompare(b.time)
+  );
+
+  $('myDayList').innerHTML =
+    activities.map(a=>`
+
+      <div class="task-item">
+
+        <div class="task-main">
+
+          <div class="task-name">
+            ${escapeHTML(a.title)}
+          </div>
+
+          <div class="task-meta">
+
+            <span>${escapeHTML(a.type)}</span>
+
+            ${
+              a.time
+                ? `<span>• ${escapeHTML(a.time)}</span>`
+                : ''
+            }
+
+            ${
+              a.extra
+                ? `<span>• ${escapeHTML(a.extra)}</span>`
+                : ''
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+    `).join('');
+
+  if(!activities.length){
+
+    $('myDayList').innerHTML =
+      `<div class="empty">
+        No tienes actividades programadas para hoy.
+      </div>`;
+
+  }
+
+}
+
+/* =====================================================
+   CALENDAR
+===================================================== */
+
+function changeMonth(amount){
+
+  state.month.setMonth(
+    state.month.getMonth() + amount
+  );
+
+  renderCalendar();
+
+}
+
+function goToday(){
+
+  state.month = new Date();
+
+  renderCalendar();
+
+}
 
 function renderCalendar(){
- const d=state.month;const y=d.getFullYear(),m=d.getMonth();$('calendarTitle').textContent=d.toLocaleDateString('es-CO',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
- const first=new Date(y,m,1),last=new Date(y,m+1,0),start=(first.getDay()+6)%7,total=Math.ceil((start+last.getDate())/7)*7;let h='';
- for(let i=0;i<total;i++){const day=i-start+1;if(day<1||day>last.getDate()){h+='<div class="cal-day"></div>';continue}const ds=dateISO(new Date(y,m,day));let ev=[];
- state.tasks.filter(t=>t.due_date===ds).forEach(t=>ev.push('✓ '+(t.name||t.title)));state.productions.filter(p=>(p.date||p.shoot_date)===ds).forEach(p=>ev.push('● '+(p.name||p.title)));state.meetings.filter(x=>(x.date||x.meeting_date)===ds).forEach(x=>ev.push('◌ '+(x.title||x.name)));state.deliveries.filter(x=>x.due_date===ds).forEach(x=>ev.push('□ '+(x.name||x.title)));state.contents.filter(x=>x.publish_date===ds).forEach(x=>ev.push('▣ '+(x.title||x.name)));
- h+=`<div class="cal-day"><div class="cal-num">${day}</div>${ev.slice(0,5).map(x=>`<div class="cal-event">${esc(x)}</div>`).join('')}</div>`}
- $('calendarGrid').innerHTML='<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);background:#0f0f0f;border-bottom:1px solid var(--border)">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div style="padding:8px;color:#666;font-size:9px;text-transform:uppercase">${x}</div>`).join('')+'</div>'+h;
-}
-function changeMonth(n){state.month.setMonth(state.month.getMonth()+n);renderCalendar()}function goToday(){state.month=new Date();renderCalendar()}
 
-const roles=['Community Manager','Trafficker Digital','Productor Audiovisual','Creador de Contenido','Editor','Diseñador','Dirección'];
-function renderTeam(){$('teamGrid').innerHTML=roles.map(r=>{const arr=state.tasks.filter(t=>t.responsible===r&&!isCompleted(t)&&String(t.status||'').toLowerCase()!=='cancelada');const pct=Math.min(100,arr.length*12);const level=pct>=80?'high':pct>=60?'medium':'';return `<div class="member-card"><div class="member-head"><div class="member-avatar">${r.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div><div class="member-name">${r}</div><div class="member-role">${arr.length} tareas activas</div></div></div><div class="load"><div class="load-head"><span>Carga estimada</span><span>${pct}%</span></div><div class="load-bar"><div class="load-progress ${level}" style="width:${pct}%"></div></div></div></div>`}).join('')}
+  const year =
+    state.month.getFullYear();
 
-async function submitForm(formId,url,modalId){
- const form=$(formId);if(!form.reportValidity())return;const data=Object.fromEntries(new FormData(form).entries());Object.keys(data).forEach(k=>{if(data[k]==='')delete data[k]});
- try{await api(url,{method:'POST',body:JSON.stringify(data)});form.reset();closeModal(modalId);showToast('Guardado correctamente');await load()}catch(e){showToast(e.message)}
+  const month =
+    state.month.getMonth();
+
+  const first =
+    new Date(year,month,1);
+
+  const last =
+    new Date(year,month+1,0);
+
+  const startDay =
+    (first.getDay() + 6) % 7;
+
+  const days =
+    last.getDate();
+
+  const prevDays =
+    new Date(year,month,0).getDate();
+
+  $('calendarTitle').textContent =
+    first
+      .toLocaleDateString(
+        'es-CO',
+        {
+          month:'long',
+          year:'numeric'
+        }
+      )
+      .replace(/^./,c=>c.toUpperCase());
+
+  const grid = $('calendarGrid');
+
+  const weekDays = [
+    'Lun',
+    'Mar',
+    'Mié',
+    'Jue',
+    'Vie',
+    'Sáb',
+    'Dom'
+  ];
+
+  let html =
+    weekDays.map(day=>
+      `<div class="calendar-week">${day}</div>`
+    ).join('');
+
+  const totalCells =
+    Math.ceil(
+      (startDay + days) / 7
+    ) * 7;
+
+  for(let i=0;i<totalCells;i++){
+
+    const dayIndex =
+      i - startDay + 1;
+
+    let cellDate;
+    let muted = false;
+    let dayNumber;
+
+    if(dayIndex < 1){
+
+      const d =
+        prevDays + dayIndex;
+
+      cellDate =
+        new Date(
+          year,
+          month-1,
+          d
+        );
+
+      dayNumber = d;
+      muted = true;
+
+    }else if(dayIndex > days){
+
+      const d =
+        dayIndex - days;
+
+      cellDate =
+        new Date(
+          year,
+          month+1,
+          d
+        );
+
+      dayNumber = d;
+      muted = true;
+
+    }else{
+
+      cellDate =
+        new Date(
+          year,
+          month,
+          dayIndex
+        );
+
+      dayNumber = dayIndex;
+
+    }
+
+    const dateKey =
+      cellDate.toISOString().slice(0,10);
+
+    const isToday =
+      dateKey === today();
+
+    const events =
+      getCalendarEvents(dateKey);
+
+    html += `
+
+      <div class="calendar-day
+        ${muted ? 'muted':''}
+        ${isToday ? 'today':''}"
+      >
+
+        <div class="day-number">
+          ${dayNumber}
+        </div>
+
+        ${
+          events.slice(0,5).map(e=>`
+
+            <div
+              class="calendar-event"
+              title="${escapeHTML(e.title)}"
+            >
+              ${escapeHTML(e.title)}
+            </div>
+
+          `).join('')
+        }
+
+        ${
+          events.length > 5
+            ? `<div class="task-meta">
+                +${events.length - 5} más
+              </div>`
+            : ''
+        }
+
+      </div>
+
+    `;
+
+  }
+
+  grid.innerHTML = html;
+
 }
-function openModal(id){$(id).classList.add('open');populateClients()}function closeModal(id){$(id).classList.remove('open')}
-document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'))});
-$('globalSearch').addEventListener('keydown',async e=>{if(e.key!=='Enter'||!e.target.value.trim())return;try{const r=await api('/search?q='+encodeURIComponent(e.target.value.trim()));showToast(`Resultados encontrados: ${Array.isArray(r)?r.length:(r.results?.length||0)}`)}catch{showToast('No se pudo realizar la búsqueda')}});
+
+function getCalendarEvents(date){
+
+  const events = [];
+
+  state.tasks
+    .filter(t=>t.due_date === date)
+    .forEach(t=>{
+      events.push({
+        title:'Tarea: ' + t.title
+      });
+    });
+
+  state.productions
+    .filter(p=>p.date === date)
+    .forEach(p=>{
+      events.push({
+        title:'Producción: ' + p.name
+      });
+    });
+
+  state.meetings
+    .filter(m=>m.date === date)
+    .forEach(m=>{
+      events.push({
+        title:'Reunión: ' + m.title
+      });
+    });
+
+  state.deliveries
+    .filter(d=>d.date === date)
+    .forEach(d=>{
+      events.push({
+        title:'Entrega: ' + d.title
+      });
+    });
+
+  state.contents
+    .filter(c=>c.publish_date === date)
+    .forEach(c=>{
+      events.push({
+        title:'Publicación: ' + c.title
+      });
+    });
+
+  state.events
+    .filter(e=>e.date === date)
+    .forEach(e=>{
+      events.push({
+        title:'Evento: ' + e.title
+      });
+    });
+
+  return events;
+
+}
+
+/* =====================================================
+   FORM SUBMITS
+===================================================== */
+
+$('taskForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      title:form.title.value,
+      description:form.description.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      responsible:form.responsible.value,
+      type:form.type.value,
+      status:form.status.value,
+      priority:form.priority.value,
+      start_date:form.start_date.value,
+      due_date:form.due_date.value,
+      due_time:form.due_time.value,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/tasks',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('taskModal');
+
+      showToast('Tarea creada correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('clientForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      name:form.name.value,
+      company:form.company.value,
+      contact:form.contact.value,
+      phone:form.phone.value,
+      email:form.email.value,
+      social:form.social.value,
+      services:form.services.value,
+      active_project:form.active_project.value,
+      responsible:form.responsible.value,
+      status:form.status.value,
+      notes:form.notes.value,
+      start_date:form.start_date.value
+    };
+
+    try{
+
+      await api('/clients',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('clientModal');
+
+      showToast('Cliente creado correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('productionForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      name:form.name.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      type:form.type.value,
+      date:form.date.value,
+      time:form.time.value,
+      location:form.location.value,
+      responsible:form.responsible.value,
+      pieces:form.pieces.value,
+      content_type:form.content_type.value,
+      models:form.models.value,
+      estimated_duration:form.estimated_duration.value,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/productions',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('productionModal');
+
+      showToast(
+        'Producción creada y tarea de preproducción generada'
+      );
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('contentForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      title:form.title.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      platform:form.platform.value,
+      format:form.format.value,
+      topic:form.topic.value,
+      objective:form.objective.value,
+      cta:form.cta.value,
+      publish_date:form.publish_date.value,
+      responsible:form.responsible.value,
+      status:form.status.value,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/contents',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('contentModal');
+
+      showToast('Contenido creado correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('campaignForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      name:form.name.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      responsible:form.responsible.value,
+      platform:form.platform.value,
+      objective:form.objective.value,
+      start_date:form.start_date.value,
+      end_date:form.end_date.value,
+      status:form.status.value,
+      budget:form.budget.value || 0,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/campaigns',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('campaignModal');
+
+      showToast('Campaña creada correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('meetingForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      title:form.title.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      responsible:form.responsible.value,
+      date:form.date.value,
+      time:form.time.value,
+      location:form.location.value,
+      notes:form.notes.value,
+      status:form.status.value
+    };
+
+    try{
+
+      await api('/meetings',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('meetingModal');
+
+      showToast('Reunión creada correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('deliveryForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      title:form.title.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      responsible:form.responsible.value,
+      date:form.date.value,
+      time:form.time.value,
+      status:form.status.value,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/deliveries',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('deliveryModal');
+
+      showToast('Entrega creada correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+$('eventForm').addEventListener(
+  'submit',
+  async e=>{
+
+    e.preventDefault();
+
+    const form = e.target;
+
+    const data = {
+      title:form.title.value,
+      type:form.type.value,
+      client_id:form.client_id.value || null,
+      project_id:form.project_id.value || null,
+      date:form.date.value,
+      time:form.time.value,
+      location:form.location.value,
+      responsible:form.responsible.value,
+      notes:form.notes.value
+    };
+
+    try{
+
+      await api('/events',{
+        method:'POST',
+        body:JSON.stringify(data)
+      });
+
+      closeModal('eventModal');
+
+      showToast('Evento creado correctamente');
+
+      await load();
+
+    }catch(err){
+
+      showToast(err.message);
+
+    }
+
+  }
+);
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+async function globalSearch(){
+
+  const q =
+    prompt('¿Qué quieres buscar?');
+
+  if(!q) return;
+
+  try{
+
+    const response =
+      await api(
+        '/search?q=' +
+        encodeURIComponent(q)
+      );
+
+    const results =
+      response.results || {};
+
+    const total =
+      (results.clients || []).length +
+      (results.tasks || []).length +
+      (results.productions || []).length +
+      (results.contents || []).length;
+
+    showToast(
+      `Resultados encontrados: ${total}`
+    );
+
+  }catch(e){
+
+    showToast(e.message);
+
+  }
+
+}
+
+/* =====================================================
+   FILTER EVENTS
+===================================================== */
+
+$('taskSearch')?.addEventListener(
+  'input',
+  renderTasks
+);
+
+$('taskStatusFilter')?.addEventListener(
+  'change',
+  renderTasks
+);
+
+$('taskPriorityFilter')?.addEventListener(
+  'change',
+  renderTasks
+);
+
+$('clientSearch')?.addEventListener(
+  'input',
+  renderClients
+);
+
+$('globalSearchBtn').addEventListener(
+  'click',
+  globalSearch
+);
+
+$('quickTaskBtn').addEventListener(
+  'click',
+  openTaskModal
+);
+
+$('mobileMenu').addEventListener(
+  'click',
+  ()=>{
+    $('sidebar').classList.toggle('open');
+  }
+);
+
+/* =====================================================
+   CLOSE MODALS CLICK OUTSIDE
+===================================================== */
+
+document.querySelectorAll('.modal-overlay')
+  .forEach(modal=>{
+
+    modal.addEventListener('click',e=>{
+
+      if(e.target === modal){
+        modal.classList.remove('open');
+      }
+
+    });
+
+  });
+
+/* =====================================================
+   ESC
+===================================================== */
+
+document.addEventListener('keydown',e=>{
+
+  if(e.key === 'Escape'){
+
+    document
+      .querySelectorAll('.modal-overlay.open')
+      .forEach(modal=>{
+        modal.classList.remove('open');
+      });
+
+  }
+
+});
+
+/* =====================================================
+   START
+===================================================== */
 
 load();
+
 </script>
+
 </body>
 </html>
