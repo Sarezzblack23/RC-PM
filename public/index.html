@@ -497,6 +497,84 @@ tr:hover td{
   gap:5px;
 }
 
+  .client-actions{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
+.client-profile{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.client-profile-item{
+  background:#0d0d0d;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+}
+
+.client-profile-item label{
+  display:block;
+  color:#666;
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  margin-bottom:5px;
+}
+
+.client-profile-item strong{
+  font-size:12px;
+  font-weight:500;
+}
+
+.client-detail-section{
+  margin-top:18px;
+}
+
+.client-detail-section h4{
+  margin:0 0 10px;
+  font-size:12px;
+  color:#aaa;
+}
+
+.client-related-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.client-related-item{
+  background:#0d0d0d;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.client-related-item strong{
+  font-size:11px;
+}
+
+.client-related-item span{
+  color:#666;
+  font-size:10px;
+}
+
+@media(max-width:760px){
+
+  .client-profile{
+    grid-template-columns:1fr;
+  }
+
+}
+
 /* =========================
    CALENDAR
 ========================= */
