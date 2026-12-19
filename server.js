@@ -1,75 +1,48 @@
-const express = require("express");
-const path = require("path");
-const fs = require("fs");
-const sqlite3 = require("sqlite3").verbose();
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const sqlite3 = require('sqlite3').verbose();
 
 const app = express();
-
 const PORT = process.env.PORT || 3000;
-
-/* =========================================================
-   CONFIGURACIÓN
-========================================================= */
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.use(express.static(path.join(__dirname, "public")));
+// ===============================
+// DATABASE
+// ===============================
 
-
-/* =========================================================
-   CARPETA DE BASE DE DATOS
-========================================================= */
-
-const dataDir = path.join(__dirname, "data");
+const dataDir = path.join(__dirname, 'data');
 
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const dbPath = path.join(dataDir, "rc_content_os.db");
-
-const db = new sqlite3.Database(dbPath, (error) => {
-
-  if (error) {
-    console.error("❌ Error conectando a SQLite:", error.message);
-  } else {
-    console.log("✅ Base de datos conectada");
-  }
-
-});
-
-
-/* =========================================================
-   INICIALIZAR BASE DE DATOS
-========================================================= */
+const dbPath = path.join(dataDir, 'rc_content_os.db');
+const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
-
-  /*
-    CLIENTES
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS clients (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       company TEXT,
+      contact TEXT,
       phone TEXT,
       email TEXT,
       social TEXT,
       services TEXT,
+      active_project TEXT,
       responsible TEXT,
       status TEXT DEFAULT 'Activo',
       notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      start_date TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    TAREAS
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS tasks (
@@ -82,22 +55,14 @@ db.serialize(() => {
       type TEXT,
       status TEXT DEFAULT 'Pendiente',
       priority TEXT DEFAULT 'Media',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       start_date TEXT,
       due_date TEXT,
       due_time TEXT,
       notes TEXT,
-      completed_at DATETIME,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id)
+      completed_at TEXT
     )
   `);
-
-
-  /*
-    PROYECTOS
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS projects (
@@ -110,17 +75,9 @@ db.serialize(() => {
       status TEXT DEFAULT 'Activo',
       objective TEXT,
       description TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id)
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    PRODUCCIONES
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS productions (
@@ -135,23 +92,13 @@ db.serialize(() => {
       responsible TEXT,
       pieces INTEGER DEFAULT 0,
       content_type TEXT,
+      models TEXT,
       estimated_duration TEXT,
-      status TEXT DEFAULT 'Preproducción',
       notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id),
-
-      FOREIGN KEY (project_id)
-      REFERENCES projects(id)
+      status TEXT DEFAULT 'Preproducción',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    CONTENIDOS
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS contents (
@@ -164,71 +111,47 @@ db.serialize(() => {
       topic TEXT,
       objective TEXT,
       cta TEXT,
-      status TEXT DEFAULT 'Idea',
       publish_date TEXT,
       responsible TEXT,
+      status TEXT DEFAULT 'Idea',
       notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id),
-
-      FOREIGN KEY (project_id)
-      REFERENCES projects(id)
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    CAMPAÑAS
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS campaigns (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       client_id INTEGER,
+      project_id INTEGER,
       responsible TEXT,
+      platform TEXT,
       objective TEXT,
-      status TEXT DEFAULT 'Planificación',
-      budget REAL DEFAULT 0,
       start_date TEXT,
       end_date TEXT,
+      status TEXT DEFAULT 'Planificación',
+      budget REAL DEFAULT 0,
       notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id)
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    REUNIONES
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS meetings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       client_id INTEGER,
+      project_id INTEGER,
+      responsible TEXT,
       date TEXT,
       time TEXT,
-      duration TEXT,
       location TEXT,
-      responsible TEXT,
       notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id)
+      status TEXT DEFAULT 'Pendiente',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    ENTREGAS
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS deliveries (
@@ -236,27 +159,14 @@ db.serialize(() => {
       title TEXT NOT NULL,
       client_id INTEGER,
       project_id INTEGER,
-      type TEXT,
-      status TEXT DEFAULT 'Pendiente',
-      due_date TEXT,
       responsible TEXT,
-      link TEXT,
+      date TEXT,
+      time TEXT,
+      status TEXT DEFAULT 'Pendiente',
       notes TEXT,
-      delivered_at DATETIME,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id),
-
-      FOREIGN KEY (project_id)
-      REFERENCES projects(id)
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    EVENTOS DEL CALENDARIO
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS events (
@@ -264,23 +174,15 @@ db.serialize(() => {
       title TEXT NOT NULL,
       type TEXT,
       client_id INTEGER,
+      project_id INTEGER,
       date TEXT,
       time TEXT,
-      end_time TEXT,
       location TEXT,
       responsible TEXT,
-      description TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-      FOREIGN KEY (client_id)
-      REFERENCES clients(id)
+      notes TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-
-  /*
-    HISTÓRICO
-  */
 
   db.run(`
     CREATE TABLE IF NOT EXISTS activity_history (
@@ -289,537 +191,411 @@ db.serialize(() => {
       entity_id INTEGER,
       action TEXT,
       description TEXT,
-      user_name TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
 });
 
-
-/* =========================================================
-   FUNCIONES AUXILIARES
-========================================================= */
+// ===============================
+// HELPERS
+// ===============================
 
 function run(sql, params = []) {
-
   return new Promise((resolve, reject) => {
-
-    db.run(sql, params, function (error) {
-
-      if (error) {
-        reject(error);
-        return;
-      }
-
-      resolve({
+    db.run(sql, params, function (err) {
+      if (err) reject(err);
+      else resolve({
         id: this.lastID,
         changes: this.changes
       });
-
     });
-
   });
-
 }
-
 
 function all(sql, params = []) {
-
   return new Promise((resolve, reject) => {
-
-    db.all(sql, params, (error, rows) => {
-
-      if (error) {
-        reject(error);
-        return;
-      }
-
-      resolve(rows);
-
+    db.all(sql, params, (err, rows) => {
+      if (err) reject(err);
+      else resolve(rows || []);
     });
-
   });
-
 }
-
 
 function get(sql, params = []) {
-
   return new Promise((resolve, reject) => {
-
-    db.get(sql, params, (error, row) => {
-
-      if (error) {
-        reject(error);
-        return;
-      }
-
-      resolve(row);
-
+    db.get(sql, params, (err, row) => {
+      if (err) reject(err);
+      else resolve(row);
     });
-
   });
-
 }
 
-
-async function addHistory(
-  entityType,
-  entityId,
-  action,
-  description
-) {
-
+async function history(entityType, entityId, action, description) {
   try {
-
-    await run(`
-      INSERT INTO activity_history
-      (
-        entity_type,
-        entity_id,
-        action,
-        description,
-        user_name
-      )
-      VALUES (?, ?, ?, ?, ?)
-    `, [
-      entityType,
-      entityId,
-      action,
-      description,
-      "RC"
-    ]);
-
-  } catch (error) {
-
-    console.error(
-      "Error guardando histórico:",
-      error.message
+    await run(
+      `INSERT INTO activity_history
+      (entity_type, entity_id, action, description)
+      VALUES (?, ?, ?, ?)`,
+      [entityType, entityId, action, description]
     );
-
+  } catch (e) {
+    console.error('History error:', e.message);
   }
-
 }
 
+// ===============================
+// DASHBOARD
+// ===============================
 
-/* =========================================================
-   API — DASHBOARD
-========================================================= */
-
-app.get("/api/dashboard", async (req, res) => {
-
+app.get('/api/dashboard', async (req, res) => {
   try {
+    const today = new Date().toISOString().slice(0, 10);
 
-    const tasks = await all(`
-      SELECT *
-      FROM tasks
-      ORDER BY
-        CASE priority
-          WHEN 'Urgente' THEN 1
-          WHEN 'Alta' THEN 2
-          WHEN 'Media' THEN 3
-          WHEN 'Baja' THEN 4
-          ELSE 5
-        END,
-        due_date ASC
-    `);
+    const [
+      pending,
+      overdue,
+      todayTasks,
+      productions,
+      meetings,
+      deliveries,
+      contents,
+      campaigns
+    ] = await Promise.all([
+      all(`
+        SELECT * FROM tasks
+        WHERE status NOT IN ('Completada','Cancelada')
+        ORDER BY due_date ASC
+      `),
 
-    const clients = await all(`
-      SELECT *
-      FROM clients
-      ORDER BY created_at DESC
-    `);
+      all(`
+        SELECT * FROM tasks
+        WHERE due_date < ?
+        AND status NOT IN ('Completada','Cancelada')
+        ORDER BY due_date ASC
+      `, [today]),
 
-    const productions = await all(`
-      SELECT *
-      FROM productions
-      ORDER BY date ASC
-    `);
+      all(`
+        SELECT * FROM tasks
+        WHERE due_date = ?
+        ORDER BY due_time ASC
+      `, [today]),
 
-    const deliveries = await all(`
-      SELECT *
-      FROM deliveries
-      ORDER BY due_date ASC
-    `);
+      all(`
+        SELECT * FROM productions
+        ORDER BY date ASC
+      `),
 
-    const meetings = await all(`
-      SELECT *
-      FROM meetings
-      ORDER BY date ASC, time ASC
-    `);
+      all(`
+        SELECT * FROM meetings
+        ORDER BY date ASC, time ASC
+      `),
+
+      all(`
+        SELECT * FROM deliveries
+        ORDER BY date ASC
+      `),
+
+      all(`
+        SELECT * FROM contents
+        ORDER BY publish_date ASC
+      `),
+
+      all(`
+        SELECT * FROM campaigns
+        ORDER BY start_date ASC
+      `)
+    ]);
 
     res.json({
       success: true,
-      tasks,
-      clients,
+      pending,
+      overdue,
+      todayTasks,
       productions,
+      meetings,
       deliveries,
-      meetings
+      contents,
+      campaigns
     });
 
-  } catch (error) {
-
-    console.error(error);
-
+  } catch (err) {
+    console.error(err);
     res.status(500).json({
       success: false,
-      error: "No se pudo cargar el dashboard."
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// CLIENTS
+// ===============================
 
-/* =========================================================
-   CLIENTES
-========================================================= */
-
-app.get("/api/clients", async (req, res) => {
-
+app.get('/api/clients', async (req, res) => {
   try {
-
     const clients = await all(`
-      SELECT *
-      FROM clients
-      ORDER BY created_at DESC
+      SELECT * FROM clients
+      ORDER BY name COLLATE NOCASE ASC
     `);
 
     res.json({
       success: true,
       clients
     });
-
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.get("/api/clients/:id", async (req, res) => {
-
+app.post('/api/clients', async (req, res) => {
   try {
-
-    const client = await get(`
-      SELECT *
-      FROM clients
-      WHERE id = ?
-    `, [
-      req.params.id
-    ]);
-
-    if (!client) {
-
-      return res.status(404).json({
-        success: false,
-        error: "Cliente no encontrado."
-      });
-
-    }
-
-    res.json({
-      success: true,
-      client
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-
-  }
-
-});
-
-
-app.post("/api/clients", async (req, res) => {
-
-  try {
-
     const {
       name,
       company,
+      contact,
       phone,
       email,
       social,
       services,
+      active_project,
       responsible,
       status,
-      notes
+      notes,
+      start_date
     } = req.body;
 
-    if (!name || !name.trim()) {
-
+    if (!name) {
       return res.status(400).json({
         success: false,
-        error: "El nombre del cliente es obligatorio."
+        error: 'El nombre del cliente es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO clients
-      (
-        name,
-        company,
-        phone,
-        email,
-        social,
-        services,
-        responsible,
-        status,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (name, company, contact, phone, email, social, services,
+       active_project, responsible, status, notes, start_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       name,
-      company || "",
-      phone || "",
-      email || "",
-      social || "",
-      services || "",
-      responsible || "",
-      status || "Activo",
-      notes || ""
+      company || '',
+      contact || '',
+      phone || '',
+      email || '',
+      social || '',
+      services || '',
+      active_project || '',
+      responsible || '',
+      status || 'Activo',
+      notes || '',
+      start_date || ''
     ]);
 
-    await addHistory(
-      "client",
+    await history(
+      'client',
       result.id,
-      "created",
+      'created',
       `Cliente creado: ${name}`
     );
 
-    const client = await get(`
-      SELECT *
-      FROM clients
-      WHERE id = ?
-    `, [result.id]);
+    const client = await get(
+      `SELECT * FROM clients WHERE id = ?`,
+      [result.id]
+    );
 
-    res.status(201).json({
+    res.json({
       success: true,
       client
     });
 
-  } catch (error) {
-
-    console.error(error);
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: "No se pudo crear el cliente."
+      error: err.message
     });
-
   }
-
 });
 
-
-app.put("/api/clients/:id", async (req, res) => {
-
+app.put('/api/clients/:id', async (req, res) => {
   try {
+    const id = req.params.id;
 
     const {
       name,
       company,
+      contact,
       phone,
       email,
       social,
       services,
+      active_project,
       responsible,
       status,
-      notes
+      notes,
+      start_date
     } = req.body;
 
-    const result = await run(`
-      UPDATE clients
-      SET
+    await run(`
+      UPDATE clients SET
         name = ?,
         company = ?,
+        contact = ?,
         phone = ?,
         email = ?,
         social = ?,
         services = ?,
+        active_project = ?,
         responsible = ?,
         status = ?,
-        notes = ?
+        notes = ?,
+        start_date = ?
       WHERE id = ?
     `, [
       name,
-      company || "",
-      phone || "",
-      email || "",
-      social || "",
-      services || "",
-      responsible || "",
-      status || "Activo",
-      notes || "",
-      req.params.id
+      company || '',
+      contact || '',
+      phone || '',
+      email || '',
+      social || '',
+      services || '',
+      active_project || '',
+      responsible || '',
+      status || 'Activo',
+      notes || '',
+      start_date || '',
+      id
     ]);
 
-    if (!result.changes) {
-
-      return res.status(404).json({
-        success: false,
-        error: "Cliente no encontrado."
-      });
-
-    }
-
-    await addHistory(
-      "client",
-      req.params.id,
-      "updated",
+    await history(
+      'client',
+      id,
+      'updated',
       `Cliente actualizado: ${name}`
     );
 
+    const client = await get(
+      `SELECT * FROM clients WHERE id = ?`,
+      [id]
+    );
+
     res.json({
-      success: true
+      success: true,
+      client
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// TASKS
+// ===============================
 
-/* =========================================================
-   TAREAS
-========================================================= */
-
-app.get("/api/tasks", async (req, res) => {
-
+app.get('/api/tasks', async (req, res) => {
   try {
-
-    let sql = `
-      SELECT
-        tasks.*,
-        clients.name AS client_name
-      FROM tasks
-      LEFT JOIN clients
-        ON tasks.client_id = clients.id
-    `;
-
-    const conditions = [];
-    const params = [];
-
-    if (req.query.status) {
-
-      conditions.push("tasks.status = ?");
-      params.push(req.query.status);
-
-    }
-
-    if (req.query.responsible) {
-
-      conditions.push("tasks.responsible = ?");
-      params.push(req.query.responsible);
-
-    }
-
-    if (req.query.client_id) {
-
-      conditions.push("tasks.client_id = ?");
-      params.push(req.query.client_id);
-
-    }
-
-    if (conditions.length) {
-      sql += ` WHERE ${conditions.join(" AND ")}`;
-    }
-
-    sql += `
+    const tasks = await all(`
+      SELECT * FROM tasks
       ORDER BY
-        CASE tasks.status
-          WHEN 'Pendiente' THEN 1
-          WHEN 'En proceso' THEN 2
-          WHEN 'En revisión' THEN 3
-          WHEN 'Esperando aprobación' THEN 4
-          WHEN 'Completada' THEN 5
-          ELSE 6
+        CASE
+          WHEN status = 'Completada' THEN 2
+          ELSE 1
         END,
-        tasks.due_date ASC
-    `;
-
-    const tasks = await all(sql, params);
+        due_date ASC,
+        due_time ASC
+    `);
 
     res.json({
       success: true,
       tasks
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.get("/api/tasks/:id", async (req, res) => {
-
+app.post('/api/tasks', async (req, res) => {
   try {
+    const {
+      title,
+      description,
+      client_id,
+      project_id,
+      responsible,
+      type,
+      status,
+      priority,
+      start_date,
+      due_date,
+      due_time,
+      notes
+    } = req.body;
 
-    const task = await get(`
-      SELECT
-        tasks.*,
-        clients.name AS client_name
-      FROM tasks
-      LEFT JOIN clients
-        ON tasks.client_id = clients.id
-      WHERE tasks.id = ?
+    if (!title) {
+      return res.status(400).json({
+        success: false,
+        error: 'El nombre de la tarea es obligatorio'
+      });
+    }
+
+    const result = await run(`
+      INSERT INTO tasks
+      (title, description, client_id, project_id, responsible, type,
+       status, priority, start_date, due_date, due_time, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
-      req.params.id
+      title,
+      description || '',
+      client_id || null,
+      project_id || null,
+      responsible || '',
+      type || 'Otro',
+      status || 'Pendiente',
+      priority || 'Media',
+      start_date || '',
+      due_date || '',
+      due_time || '',
+      notes || ''
     ]);
 
-    if (!task) {
+    await history(
+      'task',
+      result.id,
+      'created',
+      `Tarea creada: ${title}`
+    );
 
-      return res.status(404).json({
-        success: false,
-        error: "Tarea no encontrada."
-      });
-
-    }
+    const task = await get(
+      `SELECT * FROM tasks WHERE id = ?`,
+      [result.id]
+    );
 
     res.json({
       success: true,
       task
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/tasks", async (req, res) => {
-
+app.put('/api/tasks/:id', async (req, res) => {
   try {
+    const id = req.params.id;
 
     const {
       title,
@@ -835,139 +611,9 @@ app.post("/api/tasks", async (req, res) => {
       due_time,
       notes
     } = req.body;
-
-    if (!title || !title.trim()) {
-
-      return res.status(400).json({
-        success: false,
-        error: "El nombre de la tarea es obligatorio."
-      });
-
-    }
-
-    const result = await run(`
-      INSERT INTO tasks
-      (
-        title,
-        description,
-        client_id,
-        project_id,
-        responsible,
-        type,
-        status,
-        priority,
-        start_date,
-        due_date,
-        due_time,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      title,
-      description || "",
-      client_id || null,
-      project_id || null,
-      responsible || "",
-      type || "",
-      status || "Pendiente",
-      priority || "Media",
-      start_date || null,
-      due_date || null,
-      due_time || null,
-      notes || ""
-    ]);
-
-    await addHistory(
-      "task",
-      result.id,
-      "created",
-      `Tarea creada: ${title}`
-    );
-
-    const task = await get(`
-      SELECT *
-      FROM tasks
-      WHERE id = ?
-    `, [result.id]);
-
-    res.status(201).json({
-      success: true,
-      task
-    });
-
-  } catch (error) {
-
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      error: "No se pudo crear la tarea."
-    });
-
-  }
-
-});
-
-
-app.put("/api/tasks/:id", async (req, res) => {
-
-  try {
-
-    const currentTask = await get(`
-      SELECT *
-      FROM tasks
-      WHERE id = ?
-    `, [req.params.id]);
-
-    if (!currentTask) {
-
-      return res.status(404).json({
-        success: false,
-        error: "Tarea no encontrada."
-      });
-
-    }
-
-    const {
-      title,
-      description,
-      client_id,
-      project_id,
-      responsible,
-      type,
-      status,
-      priority,
-      start_date,
-      due_date,
-      due_time,
-      notes
-    } = req.body;
-
-    let completedAt =
-      currentTask.completed_at;
-
-    if (
-      status === "Completada" &&
-      currentTask.status !== "Completada"
-    ) {
-
-      completedAt =
-        new Date().toISOString();
-
-    }
-
-    if (
-      status &&
-      status !== "Completada"
-    ) {
-
-      completedAt = null;
-
-    }
 
     await run(`
-      UPDATE tasks
-      SET
+      UPDATE tasks SET
         title = ?,
         description = ?,
         client_id = ?,
@@ -979,132 +625,107 @@ app.put("/api/tasks/:id", async (req, res) => {
         start_date = ?,
         due_date = ?,
         due_time = ?,
-        notes = ?,
-        completed_at = ?
+        notes = ?
       WHERE id = ?
     `, [
       title,
-      description || "",
+      description || '',
       client_id || null,
       project_id || null,
-      responsible || "",
-      type || "",
-      status || currentTask.status,
-      priority || currentTask.priority,
-      start_date || null,
-      due_date || null,
-      due_time || null,
-      notes || "",
-      completedAt,
-      req.params.id
+      responsible || '',
+      type || 'Otro',
+      status || 'Pendiente',
+      priority || 'Media',
+      start_date || '',
+      due_date || '',
+      due_time || '',
+      notes || '',
+      id
     ]);
 
-    await addHistory(
-      "task",
-      req.params.id,
-      "updated",
+    if (status === 'Completada') {
+      await run(`
+        UPDATE tasks
+        SET completed_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `, [id]);
+    }
+
+    await history(
+      'task',
+      id,
+      'updated',
       `Tarea actualizada: ${title}`
     );
 
-    res.json({
-      success: true
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-
-  }
-
-});
-
-
-app.patch("/api/tasks/:id/status", async (req, res) => {
-
-  try {
-
-    const {
-      status
-    } = req.body;
-
-    if (!status) {
-
-      return res.status(400).json({
-        success: false,
-        error: "El estado es obligatorio."
-      });
-
-    }
-
-    let completedAt = null;
-
-    if (status === "Completada") {
-      completedAt = new Date().toISOString();
-    }
-
-    const result = await run(`
-      UPDATE tasks
-      SET
-        status = ?,
-        completed_at = ?
-      WHERE id = ?
-    `, [
-      status,
-      completedAt,
-      req.params.id
-    ]);
-
-    if (!result.changes) {
-
-      return res.status(404).json({
-        success: false,
-        error: "Tarea no encontrada."
-      });
-
-    }
-
-    await addHistory(
-      "task",
-      req.params.id,
-      "status_changed",
-      `Estado cambiado a: ${status}`
+    const task = await get(
+      `SELECT * FROM tasks WHERE id = ?`,
+      [id]
     );
 
     res.json({
-      success: true
+      success: true,
+      task
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-/* =========================================================
-   PROYECTOS
-========================================================= */
-
-app.get("/api/projects", async (req, res) => {
-
+app.patch('/api/tasks/:id/status', async (req, res) => {
   try {
+    const id = req.params.id;
+    const { status } = req.body;
 
+    await run(`
+      UPDATE tasks
+      SET status = ?,
+          completed_at = CASE
+            WHEN ? = 'Completada'
+            THEN CURRENT_TIMESTAMP
+            ELSE completed_at
+          END
+      WHERE id = ?
+    `, [status, status, id]);
+
+    await history(
+      'task',
+      id,
+      'status',
+      `Estado cambiado a: ${status}`
+    );
+
+    const task = await get(
+      `SELECT * FROM tasks WHERE id = ?`,
+      [id]
+    );
+
+    res.json({
+      success: true,
+      task
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+});
+
+// ===============================
+// PROJECTS
+// ===============================
+
+app.get('/api/projects', async (req, res) => {
+  try {
     const projects = await all(`
-      SELECT
-        projects.*,
-        clients.name AS client_name
-      FROM projects
-      LEFT JOIN clients
-        ON projects.client_id = clients.id
-      ORDER BY projects.created_at DESC
+      SELECT * FROM projects
+      ORDER BY name COLLATE NOCASE ASC
     `);
 
     res.json({
@@ -1112,22 +733,16 @@ app.get("/api/projects", async (req, res) => {
       projects
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/projects", async (req, res) => {
-
+app.post('/api/projects', async (req, res) => {
   try {
-
     const {
       name,
       client_id,
@@ -1139,79 +754,63 @@ app.post("/api/projects", async (req, res) => {
       description
     } = req.body;
 
-    if (!name || !name.trim()) {
-
+    if (!name) {
       return res.status(400).json({
         success: false,
-        error: "El nombre del proyecto es obligatorio."
+        error: 'El nombre del proyecto es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO projects
-      (
-        name,
-        client_id,
-        responsible,
-        start_date,
-        end_date,
-        status,
-        objective,
-        description
-      )
+      (name, client_id, responsible, start_date, end_date,
+       status, objective, description)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       name,
       client_id || null,
-      responsible || "",
-      start_date || null,
-      end_date || null,
-      status || "Activo",
-      objective || "",
-      description || ""
+      responsible || '',
+      start_date || '',
+      end_date || '',
+      status || 'Activo',
+      objective || '',
+      description || ''
     ]);
 
-    await addHistory(
-      "project",
+    await history(
+      'project',
       result.id,
-      "created",
+      'created',
       `Proyecto creado: ${name}`
     );
 
-    res.status(201).json({
+    const project = await get(
+      `SELECT * FROM projects WHERE id = ?`,
+      [result.id]
+    );
+
+    res.json({
       success: true,
-      id: result.id
+      project
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// PRODUCTIONS
+// ===============================
 
-/* =========================================================
-   PRODUCCIONES
-========================================================= */
-
-app.get("/api/productions", async (req, res) => {
-
+app.get('/api/productions', async (req, res) => {
   try {
-
     const productions = await all(`
-      SELECT
-        productions.*,
-        clients.name AS client_name
-      FROM productions
-      LEFT JOIN clients
-        ON productions.client_id = clients.id
-      ORDER BY productions.date ASC, productions.time ASC
+      SELECT * FROM productions
+      ORDER BY date ASC, time ASC
     `);
 
     res.json({
@@ -1219,22 +818,16 @@ app.get("/api/productions", async (req, res) => {
       productions
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/productions", async (req, res) => {
-
+app.post('/api/productions', async (req, res) => {
   try {
-
     const {
       name,
       client_id,
@@ -1246,127 +839,109 @@ app.post("/api/productions", async (req, res) => {
       responsible,
       pieces,
       content_type,
+      models,
       estimated_duration,
-      status,
-      notes
+      notes,
+      status
     } = req.body;
 
-    if (!name || !name.trim()) {
-
+    if (!name) {
       return res.status(400).json({
         success: false,
-        error: "El nombre de la producción es obligatorio."
+        error: 'El nombre de la producción es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO productions
-      (
-        name,
-        client_id,
-        project_id,
-        type,
-        date,
-        time,
-        location,
-        responsible,
-        pieces,
-        content_type,
-        estimated_duration,
-        status,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (name, client_id, project_id, type, date, time, location,
+       responsible, pieces, content_type, models, estimated_duration,
+       notes, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       name,
       client_id || null,
       project_id || null,
-      type || "",
-      date || null,
-      time || null,
-      location || "",
-      responsible || "",
+      type || '',
+      date || '',
+      time || '',
+      location || '',
+      responsible || '',
       Number(pieces) || 0,
-      content_type || "",
-      estimated_duration || "",
-      status || "Preproducción",
-      notes || ""
+      content_type || '',
+      models || '',
+      estimated_duration || '',
+      notes || '',
+      status || 'Preproducción'
     ]);
 
-    await addHistory(
-      "production",
+    await history(
+      'production',
       result.id,
-      "created",
+      'created',
       `Producción creada: ${name}`
     );
 
-    /*
-      AUTOMÁTICAMENTE CREAMOS UNA TAREA
-      DE PREPRODUCCIÓN.
-    */
-
-    await run(`
+    // Tarea automática de preproducción
+    const taskResult = await run(`
       INSERT INTO tasks
-      (
-        title,
-        description,
-        client_id,
-        project_id,
-        responsible,
-        type,
-        status,
-        priority,
-        due_date
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (title, description, client_id, project_id, responsible,
+       type, status, priority, start_date, due_date, due_time, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       `Preproducción — ${name}`,
-      "Preparar producción: concepto, guion, referencias, equipo, personal y logística.",
+      'Preparar y confirmar todos los elementos necesarios para la producción.',
       client_id || null,
       project_id || null,
-      responsible || "",
-      "Producción audiovisual",
-      "Pendiente",
-      "Alta",
-      date || null
+      responsible || '',
+      'Producción audiovisual',
+      'Pendiente',
+      'Alta',
+      date || '',
+      date || '',
+      time || '',
+      'Tarea generada automáticamente por la producción.'
     ]);
 
-    res.status(201).json({
+    await history(
+      'task',
+      taskResult.id,
+      'created',
+      `Tarea automática de producción: ${name}`
+    );
+
+    const production = await get(
+      `SELECT * FROM productions WHERE id = ?`,
+      [result.id]
+    );
+
+    res.json({
       success: true,
-      id: result.id
+      production,
+      task: {
+        id: taskResult.id
+      }
     });
 
-  } catch (error) {
-
-    console.error(error);
+  } catch (err) {
+    console.error(err);
 
     res.status(500).json({
       success: false,
-      error: "No se pudo crear la producción."
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// CONTENT
+// ===============================
 
-/* =========================================================
-   CONTENIDOS
-========================================================= */
-
-app.get("/api/contents", async (req, res) => {
-
+app.get('/api/contents', async (req, res) => {
   try {
-
     const contents = await all(`
-      SELECT
-        contents.*,
-        clients.name AS client_name
-      FROM contents
-      LEFT JOIN clients
-        ON contents.client_id = clients.id
-      ORDER BY contents.publish_date ASC
+      SELECT * FROM contents
+      ORDER BY publish_date ASC
     `);
 
     res.json({
@@ -1374,22 +949,16 @@ app.get("/api/contents", async (req, res) => {
       contents
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/contents", async (req, res) => {
-
+app.post('/api/contents', async (req, res) => {
   try {
-
     const {
       title,
       client_id,
@@ -1399,93 +968,73 @@ app.post("/api/contents", async (req, res) => {
       topic,
       objective,
       cta,
-      status,
       publish_date,
       responsible,
+      status,
       notes
     } = req.body;
 
-    if (!title || !title.trim()) {
-
+    if (!title) {
       return res.status(400).json({
         success: false,
-        error: "El nombre del contenido es obligatorio."
+        error: 'El título del contenido es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO contents
-      (
-        title,
-        client_id,
-        project_id,
-        platform,
-        format,
-        topic,
-        objective,
-        cta,
-        status,
-        publish_date,
-        responsible,
-        notes
-      )
+      (title, client_id, project_id, platform, format, topic,
+       objective, cta, publish_date, responsible, status, notes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       title,
       client_id || null,
       project_id || null,
-      platform || "",
-      format || "",
-      topic || "",
-      objective || "",
-      cta || "",
-      status || "Idea",
-      publish_date || null,
-      responsible || "",
-      notes || ""
+      platform || '',
+      format || '',
+      topic || '',
+      objective || '',
+      cta || '',
+      publish_date || '',
+      responsible || '',
+      status || 'Idea',
+      notes || ''
     ]);
 
-    await addHistory(
-      "content",
+    await history(
+      'content',
       result.id,
-      "created",
+      'created',
       `Contenido creado: ${title}`
     );
 
-    res.status(201).json({
+    const content = await get(
+      `SELECT * FROM contents WHERE id = ?`,
+      [result.id]
+    );
+
+    res.json({
       success: true,
-      id: result.id
+      content
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// CAMPAIGNS
+// ===============================
 
-/* =========================================================
-   CAMPAÑAS
-========================================================= */
-
-app.get("/api/campaigns", async (req, res) => {
-
+app.get('/api/campaigns', async (req, res) => {
   try {
-
     const campaigns = await all(`
-      SELECT
-        campaigns.*,
-        clients.name AS client_name
-      FROM campaigns
-      LEFT JOIN clients
-        ON campaigns.client_id = clients.id
-      ORDER BY campaigns.created_at DESC
+      SELECT * FROM campaigns
+      ORDER BY start_date ASC
     `);
 
     res.json({
@@ -1493,109 +1042,85 @@ app.get("/api/campaigns", async (req, res) => {
       campaigns
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/campaigns", async (req, res) => {
-
+app.post('/api/campaigns', async (req, res) => {
   try {
-
     const {
       name,
       client_id,
+      project_id,
       responsible,
+      platform,
       objective,
-      status,
-      budget,
       start_date,
       end_date,
+      status,
+      budget,
       notes
     } = req.body;
 
-    if (!name || !name.trim()) {
-
+    if (!name) {
       return res.status(400).json({
         success: false,
-        error: "El nombre de la campaña es obligatorio."
+        error: 'El nombre de la campaña es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO campaigns
-      (
-        name,
-        client_id,
-        responsible,
-        objective,
-        status,
-        budget,
-        start_date,
-        end_date,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (name, client_id, project_id, responsible, platform,
+       objective, start_date, end_date, status, budget, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       name,
       client_id || null,
-      responsible || "",
-      objective || "",
-      status || "Planificación",
+      project_id || null,
+      responsible || '',
+      platform || '',
+      objective || '',
+      start_date || '',
+      end_date || '',
+      status || 'Planificación',
       Number(budget) || 0,
-      start_date || null,
-      end_date || null,
-      notes || ""
+      notes || ''
     ]);
 
-    await addHistory(
-      "campaign",
+    await history(
+      'campaign',
       result.id,
-      "created",
+      'created',
       `Campaña creada: ${name}`
     );
 
-    res.status(201).json({
+    res.json({
       success: true,
       id: result.id
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// MEETINGS
+// ===============================
 
-/* =========================================================
-   REUNIONES
-========================================================= */
-
-app.get("/api/meetings", async (req, res) => {
-
+app.get('/api/meetings', async (req, res) => {
   try {
-
     const meetings = await all(`
-      SELECT
-        meetings.*,
-        clients.name AS client_name
-      FROM meetings
-      LEFT JOIN clients
-        ON meetings.client_id = clients.id
-      ORDER BY meetings.date ASC, meetings.time ASC
+      SELECT * FROM meetings
+      ORDER BY date ASC, time ASC
     `);
 
     res.json({
@@ -1603,106 +1128,81 @@ app.get("/api/meetings", async (req, res) => {
       meetings
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/meetings", async (req, res) => {
-
+app.post('/api/meetings', async (req, res) => {
   try {
-
     const {
       title,
       client_id,
+      project_id,
+      responsible,
       date,
       time,
-      duration,
       location,
-      responsible,
-      notes
+      notes,
+      status
     } = req.body;
 
-    if (!title || !title.trim()) {
-
+    if (!title) {
       return res.status(400).json({
         success: false,
-        error: "El título de la reunión es obligatorio."
+        error: 'El nombre de la reunión es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO meetings
-      (
-        title,
-        client_id,
-        date,
-        time,
-        duration,
-        location,
-        responsible,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      (title, client_id, project_id, responsible, date,
+       time, location, notes, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       title,
       client_id || null,
-      date || null,
-      time || null,
-      duration || "",
-      location || "",
-      responsible || "",
-      notes || ""
+      project_id || null,
+      responsible || '',
+      date || '',
+      time || '',
+      location || '',
+      notes || '',
+      status || 'Pendiente'
     ]);
 
-    await addHistory(
-      "meeting",
+    await history(
+      'meeting',
       result.id,
-      "created",
+      'created',
       `Reunión creada: ${title}`
     );
 
-    res.status(201).json({
+    res.json({
       success: true,
       id: result.id
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// DELIVERIES
+// ===============================
 
-/* =========================================================
-   ENTREGAS
-========================================================= */
-
-app.get("/api/deliveries", async (req, res) => {
-
+app.get('/api/deliveries', async (req, res) => {
   try {
-
     const deliveries = await all(`
-      SELECT
-        deliveries.*,
-        clients.name AS client_name
-      FROM deliveries
-      LEFT JOIN clients
-        ON deliveries.client_id = clients.id
-      ORDER BY deliveries.due_date ASC
+      SELECT * FROM deliveries
+      ORDER BY date ASC, time ASC
     `);
 
     res.json({
@@ -1710,109 +1210,79 @@ app.get("/api/deliveries", async (req, res) => {
       deliveries
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/deliveries", async (req, res) => {
-
+app.post('/api/deliveries', async (req, res) => {
   try {
-
     const {
       title,
       client_id,
       project_id,
-      type,
-      status,
-      due_date,
       responsible,
-      link,
+      date,
+      time,
+      status,
       notes
     } = req.body;
 
-    if (!title || !title.trim()) {
-
+    if (!title) {
       return res.status(400).json({
         success: false,
-        error: "El nombre de la entrega es obligatorio."
+        error: 'El nombre de la entrega es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO deliveries
-      (
-        title,
-        client_id,
-        project_id,
-        type,
-        status,
-        due_date,
-        responsible,
-        link,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (title, client_id, project_id, responsible,
+       date, time, status, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       title,
       client_id || null,
       project_id || null,
-      type || "",
-      status || "Pendiente",
-      due_date || null,
-      responsible || "",
-      link || "",
-      notes || ""
+      responsible || '',
+      date || '',
+      time || '',
+      status || 'Pendiente',
+      notes || ''
     ]);
 
-    await addHistory(
-      "delivery",
+    await history(
+      'delivery',
       result.id,
-      "created",
+      'created',
       `Entrega creada: ${title}`
     );
 
-    res.status(201).json({
+    res.json({
       success: true,
       id: result.id
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// EVENTS
+// ===============================
 
-/* =========================================================
-   EVENTOS
-========================================================= */
-
-app.get("/api/events", async (req, res) => {
-
+app.get('/api/events', async (req, res) => {
   try {
-
     const events = await all(`
-      SELECT
-        events.*,
-        clients.name AS client_name
-      FROM events
-      LEFT JOIN clients
-        ON events.client_id = clients.id
-      ORDER BY events.date ASC, events.time ASC
+      SELECT * FROM events
+      ORDER BY date ASC, time ASC
     `);
 
     res.json({
@@ -1820,207 +1290,146 @@ app.get("/api/events", async (req, res) => {
       events
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
-
-app.post("/api/events", async (req, res) => {
-
+app.post('/api/events', async (req, res) => {
   try {
-
     const {
       title,
       type,
       client_id,
+      project_id,
       date,
       time,
-      end_time,
       location,
       responsible,
-      description
+      notes
     } = req.body;
 
-    if (!title || !title.trim()) {
-
+    if (!title) {
       return res.status(400).json({
         success: false,
-        error: "El nombre del evento es obligatorio."
+        error: 'El nombre del evento es obligatorio'
       });
-
     }
 
     const result = await run(`
       INSERT INTO events
-      (
-        title,
-        type,
-        client_id,
-        date,
-        time,
-        end_time,
-        location,
-        responsible,
-        description
-      )
+      (title, type, client_id, project_id, date, time,
+       location, responsible, notes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       title,
-      type || "",
+      type || '',
       client_id || null,
-      date || null,
-      time || null,
-      end_time || null,
-      location || "",
-      responsible || "",
-      description || ""
+      project_id || null,
+      date || '',
+      time || '',
+      location || '',
+      responsible || '',
+      notes || ''
     ]);
 
-    await addHistory(
-      "event",
+    await history(
+      'event',
       result.id,
-      "created",
+      'created',
       `Evento creado: ${title}`
     );
 
-    res.status(201).json({
+    res.json({
       success: true,
       id: result.id
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// HISTORY
+// ===============================
 
-/* =========================================================
-   HISTÓRICO
-========================================================= */
-
-app.get("/api/history", async (req, res) => {
-
+app.get('/api/history', async (req, res) => {
   try {
-
-    const history = await all(`
-      SELECT *
-      FROM activity_history
+    const historyRows = await all(`
+      SELECT * FROM activity_history
       ORDER BY created_at DESC
     `);
 
     res.json({
       success: true,
-      history
+      history: historyRows
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// SEARCH
+// ===============================
 
-/* =========================================================
-   BÚSQUEDA GLOBAL
-========================================================= */
-
-app.get("/api/search", async (req, res) => {
-
+app.get('/api/search', async (req, res) => {
   try {
-
-    const q =
-      String(req.query.q || "")
-        .trim()
-        .toLowerCase();
+    const q = String(req.query.q || '').trim();
 
     if (!q) {
-
       return res.json({
         success: true,
-        results: []
+        results: {
+          clients: [],
+          tasks: [],
+          productions: [],
+          contents: []
+        }
       });
-
     }
 
     const like = `%${q}%`;
 
-    const clients = await all(`
-      SELECT
-        id,
-        name,
-        company
-      FROM clients
-      WHERE
-        LOWER(name) LIKE ?
-        OR LOWER(company) LIKE ?
-        OR LOWER(email) LIKE ?
-    `, [
-      like,
-      like,
-      like
-    ]);
+    const [clients, tasks, productions, contents] = await Promise.all([
+      all(`
+        SELECT * FROM clients
+        WHERE name LIKE ?
+        OR company LIKE ?
+        OR contact LIKE ?
+      `, [like, like, like]),
 
-    const tasks = await all(`
-      SELECT
-        id,
-        title,
-        status,
-        due_date
-      FROM tasks
-      WHERE
-        LOWER(title) LIKE ?
-        OR LOWER(description) LIKE ?
-    `, [
-      like,
-      like
-    ]);
+      all(`
+        SELECT * FROM tasks
+        WHERE title LIKE ?
+        OR description LIKE ?
+        OR responsible LIKE ?
+      `, [like, like, like]),
 
-    const productions = await all(`
-      SELECT
-        id,
-        name,
-        status,
-        date
-      FROM productions
-      WHERE
-        LOWER(name) LIKE ?
-        OR LOWER(notes) LIKE ?
-    `, [
-      like,
-      like
-    ]);
+      all(`
+        SELECT * FROM productions
+        WHERE name LIKE ?
+        OR location LIKE ?
+        OR responsible LIKE ?
+      `, [like, like, like]),
 
-    const contents = await all(`
-      SELECT
-        id,
-        title,
-        status,
-        publish_date
-      FROM contents
-      WHERE
-        LOWER(title) LIKE ?
-        OR LOWER(topic) LIKE ?
-    `, [
-      like,
-      like
+      all(`
+        SELECT * FROM contents
+        WHERE title LIKE ?
+        OR topic LIKE ?
+        OR objective LIKE ?
+      `, [like, like, like])
     ]);
 
     res.json({
@@ -2033,101 +1442,66 @@ app.get("/api/search", async (req, res) => {
       }
     });
 
-  } catch (error) {
-
+  } catch (err) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: err.message
     });
-
   }
-
 });
 
+// ===============================
+// HEALTH
+// ===============================
 
-/* =========================================================
-   HEALTH CHECK
-========================================================= */
-
-app.get("/api/health", (req, res) => {
-
+app.get('/api/health', async (req, res) => {
   res.json({
     success: true,
-    app: "RC Producciones Content OS",
-    status: "online",
+    status: 'online',
+    service: 'RC Producciones — Content OS',
     timestamp: new Date().toISOString()
   });
-
 });
 
-
-/* =========================================================
-   FRONTEND
-========================================================= */
+// ===============================
+// FRONTEND FALLBACK
+// ===============================
 
 app.use((req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(
+    path.join(__dirname, 'public', 'index.html')
+  );
 });
 
-/* =========================================================
-   ERROR HANDLER
-========================================================= */
+// ===============================
+// ERROR HANDLER
+// ===============================
 
-app.use((error, req, res, next) => {
+app.use((err, req, res, next) => {
+  console.error(err);
 
-  console.error(
-    "Error del servidor:",
-    error
-  );
+  if (res.headersSent) {
+    return next(err);
+  }
 
   res.status(500).json({
     success: false,
-    error: "Error interno del servidor."
+    error: err.message || 'Error interno del servidor'
   });
-
 });
 
-
-/* =========================================================
-   START SERVER
-========================================================= */
+// ===============================
+// START
+// ===============================
 
 app.listen(PORT, () => {
-
-  console.log("");
-  console.log("======================================");
-  console.log(" RC PRODUCCIONES — CONTENT OS");
-  console.log("======================================");
+  console.log('');
+  console.log('======================================');
+  console.log(' RC PRODUCCIONES — CONTENT OS');
+  console.log('======================================');
   console.log(` Servidor: http://localhost:${PORT}`);
   console.log(` Base de datos: ${dbPath}`);
-  console.log(" Estado: ONLINE");
-  console.log("======================================");
-  console.log("");
-
-});
-
-
-/* =========================================================
-   CERRAR SQLITE CORRECTAMENTE
-========================================================= */
-
-process.on("SIGINT", () => {
-
-  db.close((error) => {
-
-    if (error) {
-      console.error(
-        "Error cerrando base de datos:",
-        error.message
-      );
-    }
-
-    console.log(
-      "Base de datos cerrada."
-    );
-
-    process.exit(0);
-
-  });
-
+  console.log(' Estado: ONLINE');
+  console.log('======================================');
+  console.log('');
 });
