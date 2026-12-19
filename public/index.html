@@ -3002,11 +3002,469 @@ function editTask(id){
 
 }
 
+let editingClientId = null;
+let viewingClientId = null;
+
 function openClientModal(){
+
+  editingClientId = null;
 
   $('clientForm').reset();
 
+  $('clientModal')
+    .querySelector('.modal-head h3')
+    .textContent = 'Nuevo cliente';
+
+  $('clientForm')
+    .querySelector('button[type="submit"]')
+    .textContent = 'Crear cliente';
+
   openModal('clientModal');
+
+}
+
+function editClient(id){
+
+  const client = state.clients.find(
+    c => Number(c.id) === Number(id)
+  );
+
+  if(!client){
+
+    showToast('No se encontró el cliente');
+
+    return;
+
+  }
+
+  editingClientId = client.id;
+
+  const form = $('clientForm');
+
+  openModal('clientModal');
+
+  form.name.value =
+    client.name || '';
+
+  form.company.value =
+    client.company || '';
+
+  form.contact.value =
+    client.contact || '';
+
+  form.phone.value =
+    client.phone || '';
+
+  form.email.value =
+    client.email || '';
+
+  form.social.value =
+    client.social || '';
+
+  form.services.value =
+    client.services || '';
+
+  form.active_project.value =
+    client.active_project || '';
+
+  form.responsible.value =
+    client.responsible || '';
+
+  form.status.value =
+    client.status || 'Activo';
+
+  form.start_date.value =
+    client.start_date || '';
+
+  form.notes.value =
+    client.notes || '';
+
+  $('clientModal')
+    .querySelector('.modal-head h3')
+    .textContent = 'Editar cliente';
+
+  form.querySelector(
+    'button[type="submit"]'
+  ).textContent = 'Guardar cambios';
+
+}
+
+function viewClient(id){
+
+  const client = state.clients.find(
+    c => Number(c.id) === Number(id)
+  );
+
+  if(!client){
+
+    showToast('No se encontró el cliente');
+
+    return;
+
+  }
+
+  viewingClientId = client.id;
+
+  const tasks =
+    state.tasks.filter(
+      t => Number(t.client_id) === Number(client.id)
+    );
+
+  const productions =
+    state.productions.filter(
+      p => Number(p.client_id) === Number(client.id)
+    );
+
+  const contents =
+    state.contents.filter(
+      c => Number(c.client_id) === Number(client.id)
+    );
+
+  const deliveries =
+    state.deliveries.filter(
+      d => Number(d.client_id) === Number(client.id)
+    );
+
+  const meetings =
+    state.meetings.filter(
+      m => Number(m.client_id) === Number(client.id)
+    );
+
+  $('clientProfileTitle').textContent =
+    client.company || client.name;
+
+  $('clientProfileContent').innerHTML = `
+
+    <div class="client-profile">
+
+      <div class="client-profile-item">
+        <label>Cliente</label>
+        <strong>${escapeHTML(client.name || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Empresa</label>
+        <strong>${escapeHTML(client.company || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Estado</label>
+        <strong>${escapeHTML(client.status || 'Activo')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Contacto</label>
+        <strong>${escapeHTML(client.contact || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Teléfono</label>
+        <strong>${escapeHTML(client.phone || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Email</label>
+        <strong>${escapeHTML(client.email || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Redes sociales</label>
+        <strong>${escapeHTML(client.social || '—')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Responsable</label>
+        <strong>${escapeHTML(client.responsible || 'Sin asignar')}</strong>
+      </div>
+
+      <div class="client-profile-item">
+        <label>Inicio</label>
+        <strong>${formatDate(client.start_date)}</strong>
+      </div>
+
+    </div>
+
+    <div class="client-profile-item">
+
+      <label>Servicios</label>
+
+      <strong>
+        ${escapeHTML(client.services || '—')}
+      </strong>
+
+    </div>
+
+    <div class="client-profile-item" style="margin-top:12px">
+
+      <label>Proyecto activo</label>
+
+      <strong>
+        ${escapeHTML(client.active_project || '—')}
+      </strong>
+
+    </div>
+
+    <div class="client-profile-item" style="margin-top:12px">
+
+      <label>Notas</label>
+
+      <strong>
+        ${escapeHTML(client.notes || 'Sin notas')}
+      </strong>
+
+    </div>
+
+    <div class="client-detail-section">
+
+      <h4>
+        Tareas
+        <span class="badge">${tasks.length}</span>
+      </h4>
+
+      <div class="client-related-list">
+
+        ${
+          tasks.length
+            ? tasks.slice(0,8).map(t=>`
+
+              <div class="client-related-item">
+
+                <div>
+
+                  <strong>
+                    ${escapeHTML(t.title)}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(t.status || 'Pendiente')}
+                  </span>
+
+                </div>
+
+                <span>
+                  ${formatDate(t.due_date)}
+                </span>
+
+              </div>
+
+            `).join('')
+            : `<div class="empty">
+                No hay tareas relacionadas.
+              </div>`
+        }
+
+      </div>
+
+    </div>
+
+    <div class="client-detail-section">
+
+      <h4>
+        Producciones
+        <span class="badge">${productions.length}</span>
+      </h4>
+
+      <div class="client-related-list">
+
+        ${
+          productions.length
+            ? productions.slice(0,8).map(p=>`
+
+              <div class="client-related-item">
+
+                <div>
+
+                  <strong>
+                    ${escapeHTML(p.name)}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(p.status || 'Preproducción')}
+                  </span>
+
+                </div>
+
+                <span>
+                  ${formatDate(p.date)}
+                </span>
+
+              </div>
+
+            `).join('')
+            : `<div class="empty">
+                No hay producciones relacionadas.
+              </div>`
+        }
+
+      </div>
+
+    </div>
+
+    <div class="client-detail-section">
+
+      <h4>
+        Contenidos
+        <span class="badge">${contents.length}</span>
+      </h4>
+
+      <div class="client-related-list">
+
+        ${
+          contents.length
+            ? contents.slice(0,8).map(c=>`
+
+              <div class="client-related-item">
+
+                <div>
+
+                  <strong>
+                    ${escapeHTML(c.title)}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(c.format || 'Contenido')}
+                  </span>
+
+                </div>
+
+                <span>
+                  ${formatDate(c.publish_date)}
+                </span>
+
+              </div>
+
+            `).join('')
+            : `<div class="empty">
+                No hay contenidos relacionados.
+              </div>`
+        }
+
+      </div>
+
+    </div>
+
+    <div class="client-detail-section">
+
+      <h4>
+        Entregas
+        <span class="badge">${deliveries.length}</span>
+      </h4>
+
+      <div class="client-related-list">
+
+        ${
+          deliveries.length
+            ? deliveries.slice(0,8).map(d=>`
+
+              <div class="client-related-item">
+
+                <div>
+
+                  <strong>
+                    ${escapeHTML(d.title)}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(d.status || 'Pendiente')}
+                  </span>
+
+                </div>
+
+                <span>
+                  ${formatDate(d.date)}
+                </span>
+
+              </div>
+
+            `).join('')
+            : `<div class="empty">
+                No hay entregas relacionadas.
+              </div>`
+        }
+
+      </div>
+
+    </div>
+
+    <div class="client-detail-section">
+
+      <h4>
+        Reuniones
+        <span class="badge">${meetings.length}</span>
+      </h4>
+
+      <div class="client-related-list">
+
+        ${
+          meetings.length
+            ? meetings.slice(0,8).map(m=>`
+
+              <div class="client-related-item">
+
+                <div>
+
+                  <strong>
+                    ${escapeHTML(m.title)}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(m.status || 'Pendiente')}
+                  </span>
+
+                </div>
+
+                <span>
+                  ${formatDate(m.date)}
+                  ${m.time ? ' • ' + escapeHTML(m.time) : ''}
+                </span>
+
+              </div>
+
+            `).join('')
+            : `<div class="empty">
+                No hay reuniones relacionadas.
+              </div>`
+        }
+
+      </div>
+
+    </div>
+
+  `;
+
+  openModal('clientProfileModal');
+
+}
+
+function clientProfileEdit(){
+
+  if(!viewingClientId) return;
+
+  closeModal('clientProfileModal');
+
+  editClient(viewingClientId);
+
+}
+
+function clientProfileNewTask(){
+
+  if(!viewingClientId) return;
+
+  const clientId = viewingClientId;
+
+  closeModal('clientProfileModal');
+
+  openTaskModal();
+
+  setTimeout(()=>{
+
+    const select = $('taskClient');
+
+    if(select){
+      select.value = String(clientId);
+    }
+
+  },50);
 
 }
 
