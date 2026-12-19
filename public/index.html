@@ -4329,14 +4329,31 @@ $('taskForm').addEventListener(
 
     try{
 
-      await api('/tasks',{
-        method:'POST',
-        body:JSON.stringify(data)
-      });
+      if(editingTaskId){
 
-      closeModal('taskModal');
+        await api(`/tasks/${editingTaskId}`,{
+          method:'PUT',
+          body:JSON.stringify(data)
+        });
 
-      showToast('Tarea creada correctamente');
+        closeModal('taskModal');
+
+        showToast('Tarea actualizada correctamente');
+
+        editingTaskId = null;
+
+      }else{
+
+        await api('/tasks',{
+          method:'POST',
+          body:JSON.stringify(data)
+        });
+
+        closeModal('taskModal');
+
+        showToast('Tarea creada correctamente');
+
+      }
 
       await load();
 
@@ -4348,7 +4365,6 @@ $('taskForm').addEventListener(
 
   }
 );
-
 $('clientForm').addEventListener(
   'submit',
   async e=>{
