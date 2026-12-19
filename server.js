@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -329,7 +330,6 @@ async function history(entityType, entityId, action, description) {
 // AUTH / PASSWORD HELPERS
 // ===============================
 
-const crypto = require('crypto');
 
 function hashPassword(password) {
   return new Promise((resolve, reject) => {
