@@ -3365,15 +3365,17 @@ function renderTasks(){
       <tr>
 
         <td>
+
           <strong>
             ${escapeHTML(t.title)}
           </strong>
 
-          ${t.type
-            ? `<div class="task-meta">
-                ${escapeHTML(t.type)}
-              </div>`
-            : ''
+          ${
+            t.type
+              ? `<div class="task-meta">
+                  ${escapeHTML(t.type)}
+                </div>`
+              : ''
           }
 
         </td>
@@ -3405,12 +3407,25 @@ function renderTasks(){
         </td>
 
         <td>
-          <button
-            class="btn btn-small"
-            onclick="toggleTask(${t.id}, '${t.status === 'Completada' ? 'Pendiente':'Completada'}')"
-          >
-            ${t.status === 'Completada' ? 'Reabrir':'Completar'}
-          </button>
+
+          <div class="task-actions">
+
+            <button
+              class="btn btn-small"
+              onclick="editTask(${t.id})"
+            >
+              Editar
+            </button>
+
+            <button
+              class="btn btn-small"
+              onclick="toggleTask(${t.id}, '${t.status === 'Completada' ? 'Pendiente':'Completada'}')"
+            >
+              ${t.status === 'Completada' ? 'Reabrir':'Completar'}
+            </button>
+
+          </div>
+
         </td>
 
       </tr>
